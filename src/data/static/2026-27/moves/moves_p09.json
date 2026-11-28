@@ -53,5 +53,16 @@
       "carcomi01"
     ],
     "submittedAt": "2026-11-28T13:15:43.152Z"
+  },
+  "TOR": {
+    "promote": [
+      "allanno01",
+      "bobrose01"
+    ],
+    "demote": [
+      "stivajo01",
+      "tolopni01"
+    ],
+    "submittedAt": "2026-11-28T16:30:10.367Z"
   }
 }
