@@ -35,13 +35,15 @@
   "CAR": {
     "promote": [
       "kiersma01",
+      "pospima01",
       "bussibr01"
     ],
     "demote": [
       "brunefr01",
+      "tsyplma01",
       "desmica01"
     ],
-    "submittedAt": "2026-11-27T21:03:46.389Z"
+    "submittedAt": "2026-11-28T17:59:15.323Z"
   },
   "TBL": {
     "promote": [
