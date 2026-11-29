@@ -66,5 +66,14 @@
       "tolopni01"
     ],
     "submittedAt": "2026-11-28T16:30:10.367Z"
+  },
+  "VAN": {
+    "promote": [
+      "morrosc02"
+    ],
+    "demote": [
+      "jiricda01"
+    ],
+    "submittedAt": "2026-11-29T00:20:18.954Z"
   }
 }
