@@ -75,5 +75,16 @@
       "jiricda01"
     ],
     "submittedAt": "2026-11-29T00:24:31.767Z"
+  },
+  "UTA": {
+    "promote": [
+      "coleia01",
+      "obrieli01"
+    ],
+    "demote": [
+      "hughequ01",
+      "petteel01"
+    ],
+    "submittedAt": "2026-11-29T01:46:34.356Z"
   }
 }
