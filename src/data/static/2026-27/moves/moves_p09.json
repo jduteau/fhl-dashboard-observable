@@ -110,5 +110,14 @@
       "merille01"
     ],
     "submittedAt": "2026-11-29T14:56:03.341Z"
+  },
+  "NYR": {
+    "promote": [
+      "kokkoni01"
+    ],
+    "demote": [
+      "merzlel01"
+    ],
+    "submittedAt": "2026-11-29T16:41:59.007Z"
   }
 }
