@@ -99,5 +99,16 @@
       "tolvaee01"
     ],
     "submittedAt": "2026-11-29T14:55:13.816Z"
+  },
+  "SJS": {
+    "promote": [
+      "backlmi01",
+      "annunju01"
+    ],
+    "demote": [
+      "mateyde01",
+      "merille01"
+    ],
+    "submittedAt": "2026-11-29T14:56:03.341Z"
   }
 }
