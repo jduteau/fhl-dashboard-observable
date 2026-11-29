@@ -128,5 +128,15 @@
       "chytifi01"
     ],
     "submittedAt": "2026-11-29T16:56:28.873Z"
+  },
+  "DET": {
+    "promote": [
+      "colansa01"
+    ],
+    "demote": [
+      "robiner01",
+      "bjorkol01"
+    ],
+    "submittedAt": "2026-11-29T20:36:42.385Z"
   }
 }
