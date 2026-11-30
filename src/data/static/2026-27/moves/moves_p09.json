@@ -172,13 +172,11 @@
   },
   "WSH": {
     "promote": [
-      "vatrafr01",
-      "mirosiv01"
+      "forsban01"
     ],
     "demote": [
-      "manthan01",
-      "roberni01"
+      "hussovi01"
     ],
-    "submittedAt": "2026-11-30T01:06:53.531Z"
+    "submittedAt": "2026-11-30T01:08:05.085Z"
   }
 }
