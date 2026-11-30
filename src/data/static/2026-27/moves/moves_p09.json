@@ -147,5 +147,14 @@
       "petryje01"
     ],
     "submittedAt": "2026-11-30T00:19:19.175Z"
+  },
+  "CHI": {
+    "promote": [
+      "lavoira01"
+    ],
+    "demote": [
+      "sandira01"
+    ],
+    "submittedAt": "2026-11-30T00:21:23.338Z"
   }
 }
