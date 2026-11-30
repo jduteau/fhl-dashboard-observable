@@ -169,5 +169,16 @@
       "schmani01"
     ],
     "submittedAt": "2026-11-30T00:33:16.142Z"
+  },
+  "WSH": {
+    "promote": [
+      "vatrafr01",
+      "mirosiv01"
+    ],
+    "demote": [
+      "manthan01",
+      "roberni01"
+    ],
+    "submittedAt": "2026-11-30T01:06:53.531Z"
   }
 }
