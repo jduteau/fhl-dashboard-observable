@@ -24,13 +24,15 @@
   },
   "VEG": {
     "promote": [
-      "deshavi01",
+      "kessemi01",
+      "steelsa01",
       "kapanol01"
     ],
     "demote": [
+      "duclaan01",
       "yagerbr01"
     ],
-    "submittedAt": "2026-11-26T05:41:23.745Z"
+    "submittedAt": "2026-11-30T00:46:48.402Z"
   },
   "CAR": {
     "promote": [
