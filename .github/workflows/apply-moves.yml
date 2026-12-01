@@ -4,6 +4,13 @@ on:
   # Triggered by the Cloudflare Worker (worker/index.js) after it verifies the GM's password.
   repository_dispatch:
     types: [roster-moves]
+  # Automatic period start. 04:30 UTC is 11:30pm EST / 12:30am EDT on the Sunday night before a Monday period, well before
+  # the first puck drop. The later runs are retries in case GitHub delays or drops a scheduled run; due-period.mjs makes them
+  # no-ops once the roster exists (or if the commissioner already ran it by hand).
+  schedule:
+    - cron: "30 4 * * *"
+    - cron: "30 6 * * *"
+    - cron: "30 8 * * *"
   # Commissioner: create rosters_pNN.csv for the next period from the stored moves.
   workflow_dispatch:
     inputs:
@@ -22,7 +29,7 @@ on:
 # its work on top of the latest branch tip whenever a push is rejected, so parallel runs can't conflict.
 # The commissioner's materialize runs stay serialized with each other.
 concurrency:
-  group: ${{ github.event_name == 'workflow_dispatch' && 'apply-moves-materialize' || format('apply-moves-{0}', github.run_id) }}
+  group: ${{ github.event_name != 'repository_dispatch' && 'apply-moves-materialize' || format('apply-moves-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
@@ -33,18 +40,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.event.repository.default_branch || github.ref_name }}
+      - name: Is a new period due?
+        id: due
+        if: github.event_name == 'schedule'
+        run: node .github/scripts/due-period.mjs
       - uses: actions/setup-node@v7
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
       - name: Apply and commit
         id: apply
-        if: github.event_name == 'repository_dispatch' || inputs.materialize
+        if: github.event_name == 'repository_dispatch' || inputs.materialize || (github.event_name == 'schedule' && steps.due.outputs.due == 'true')
         env:
           EVENT: ${{ github.event_name }}
-          BRANCH: ${{ github.event.repository.default_branch }}
+          BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
           MOVES: ${{ toJson(github.event.client_payload) }}
           REPORT_FILE: ${{ runner.temp }}/league-report.json
         run: |
@@ -65,7 +78,7 @@ jobs:
             git diff --cached --quiet && exit 0
             git commit -m "Roster moves ($EVENT)"
             if git push origin "HEAD:$BRANCH"; then
-              [ "$EVENT" = "workflow_dispatch" ] && echo "report=true" >> "$GITHUB_OUTPUT"
+              [ "$EVENT" != "repository_dispatch" ] && echo "report=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             sleep $((i * 3))
@@ -74,7 +87,7 @@ jobs:
       # Only after the new roster is pushed. Needs the EMAILJS_PRIVATE_KEY repository secret (Settings > Secrets > Actions);
       # the rest is the same non-secret config as worker/wrangler.toml. Without the secret it only warns.
       - name: Email league report
-        if: steps.apply.outputs.report == 'true' && inputs.email
+        if: steps.apply.outputs.report == 'true' && (github.event_name == 'schedule' || inputs.email)
         env:
           REPORT_FILE: ${{ runner.temp }}/league-report.json
           LEAGUE_EMAIL: fhltalk@googlegroups.com

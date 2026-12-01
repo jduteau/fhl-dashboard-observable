@@ -68,6 +68,45 @@ test("resolve-period: when every period has ended there is nothing to do, and no
   } finally { rmSync(L.dir, { recursive: true, force: true }); }
 });
 
+// ---- due-period.mjs --------------------------------------------------------------------------
+
+test("due-period: the period after the newest roster is due once its start date arrives, and not before", () => {
+  const L = league(); // newest roster is p02; period 03 starts 2999-01-01
+  try {
+    const out = join(L.dir, "gh-output");
+    let r = run(L.dir, "due-period.mjs", [], { GITHUB_OUTPUT: out, TODAY: "2998-12-31" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(readFileSync(out, "utf-8"), "due=false\nseason=2027-28\nperiod=\n");
+    rmSync(out);
+    r = run(L.dir, "due-period.mjs", [], { GITHUB_OUTPUT: out, TODAY: "2999-01-01" });
+    assert.equal(readFileSync(out, "utf-8"), "due=true\nseason=2027-28\nperiod=03\n");
+  } finally { rmSync(L.dir, { recursive: true, force: true }); }
+});
+
+test("due-period: not due again once the roster exists (retries and a manual run beforehand are no-ops)", () => {
+  const L = league();
+  try {
+    writeFileSync(join(L.s, SEASON, "rosters", "rosters_p03.csv"), "ID,ABBR,RESERVE\n");
+    const out = join(L.dir, "gh-output");
+    run(L.dir, "due-period.mjs", [], { GITHUB_OUTPUT: out, TODAY: "2999-01-01" });
+    assert.equal(readFileSync(out, "utf-8"), "due=false\nseason=2027-28\nperiod=\n"); // period 04 starts 2999-01-08
+  } finally { rmSync(L.dir, { recursive: true, force: true }); }
+});
+
+test("due-period: nothing is due when there is no roster yet or no later period", () => {
+  const L = league();
+  try {
+    const out = join(L.dir, "gh-output");
+    writeFileSync(join(L.s, SEASON, "periods.csv"), "period,start,end\n01,2000-01-01,2000-01-08\n02,2000-01-08,2000-01-15\n");
+    run(L.dir, "due-period.mjs", [], { GITHUB_OUTPUT: out, TODAY: "2999-01-01" });
+    assert.match(readFileSync(out, "utf-8"), /^due=false/); // p02 is the newest roster and the last period
+    rmSync(join(L.s, SEASON, "rosters", "rosters_p02.csv"));
+    rmSync(out);
+    run(L.dir, "due-period.mjs", [], { GITHUB_OUTPUT: out, TODAY: "2999-01-01" });
+    assert.match(readFileSync(out, "utf-8"), /^due=false/);
+  } finally { rmSync(L.dir, { recursive: true, force: true }); }
+});
+
 // ---- record-trades.mjs -----------------------------------------------------------------------
 
 const trade = (n, extra = {}) => ({

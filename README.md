@@ -71,7 +71,7 @@ A season selector applies to every page; seasons are defined in `src/data/static
   the rules and triggers GitHub workflows that commit the result. Pending trade proposals live in D1 and are private;
   accepted trades are committed to the repo.
 - **Every commit** redeploys the site through the **Deploy** workflow, which runs the tests first and does not deploy if they fail.
-- **A new period** starts when the commissioner runs **Apply Roster Moves** (materialize) from the Actions tab.
+- **A new period** starts automatically: **Apply Roster Moves** runs on a schedule (04:30 UTC, with retries) and writes the new roster once the period's start date arrives. That is the lineup-moves deadline (Sunday night ET). The commissioner can still run it by hand from the Actions tab, earlier or to regenerate a roster.
 
 The full story, with diagrams and a table of secrets, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
