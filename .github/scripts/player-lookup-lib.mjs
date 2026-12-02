@@ -1,4 +1,4 @@
-// Finding one player's Hockey-Reference id and HockeyDB id, for add-player.mjs. Both sites block bots and quick access, so every
+// Finding one player's Hockey-Reference id, for add-player.mjs and discord-signing.mjs. The site blocks bots and quick access, so every
 // request goes through politeGet (serial, 6-10s apart, stops at the first sign of blocking). One player needs a handful of requests.
 import { hockeyRefStem } from "../../src/components/playerRules.js";
 
@@ -42,18 +42,5 @@ export async function findHockeyRefId({ first, last, birthDate }, get, log = con
     if (born === birthDate) return id;
     log(`Hockey-Reference: ${id} was born ${born ?? "on an unknown date"}, not ${birthDate}`);
   }
-  return null;
-}
-
-// The HockeyDB id (a unique name goes straight to the player's page; shared names are told apart by year of birth), or null.
-export async function findHockeyDbId(name, birthDate, get, log = console.log) {
-  const res = await get(`https://www.hockeydb.com/ihdb/stats/find_player.php?full_name=${encodeURIComponent(name)}`);
-  if (!res) return null;
-  const direct = res.url.match(/pdisplay\.php\?pid=(\d+)/);
-  if (direct) return direct[1];
-  const rows = [...res.body.matchAll(/<tr data-status='[^']*'>[\s\S]*?pdisplay\.php\?pid=(\d+)[\s\S]*?<td class='col-yob'>(\d{4})<\/td>/g)];
-  const hits = rows.filter((r) => r[2] === birthDate.slice(0, 4));
-  if (hits.length === 1) return hits[0][1];
-  log(`HockeyDB: ${hits.length === 0 ? "no" : "ambiguous"} match for ${name} (${birthDate}); left blank`);
   return null;
 }

@@ -11,7 +11,7 @@ import { csvParse } from "../../src/components/csv.js";
 import { appendPlayers, setHockeyDbId } from "./player-info-lib.mjs";
 import { changeTransactions } from "./transactions-lib.mjs";
 import { cleanNewPlayer, lookupNhlPlayer, isDuplicatePlayer } from "../../src/components/playerRules.js";
-import { createPoliteGet, findHockeyRefId, findHockeyDbId } from "./player-lookup-lib.mjs";
+import { createPoliteGet, findHockeyRefId } from "./player-lookup-lib.mjs";
 
 const log = (...a) => console.log("[discord-signing]", ...a);
 const fail = (msg) => { console.error(`::error::${msg}`); process.exit(1); };

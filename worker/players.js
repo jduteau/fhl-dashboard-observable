@@ -4,8 +4,8 @@
 //   POST /players/add  {password, season, name, birthDate?}
 //
 // The Worker finds the player on the NHL's API (birth date, position, team), checks he is not listed already, and sends ONE
-// `add-player` repository_dispatch (Add Player workflow). The workflow finds the Hockey-Reference and HockeyDB ids (those sites
-// block quick or scripted access, so it is slow and polite) and appends the row. Looking up the NHL part here means a name that
+// `add-player` repository_dispatch (Add Player workflow). The workflow finds the Hockey-Reference id (that site
+// blocks quick or scripted access, so it is slow and polite) and appends the row. Looking up the NHL part here means a name that
 // matches nobody, or two people, is reported to the commissioner at once, not in a workflow log.
 import { csvParse, ghFile, gh, HttpError } from "./lib.js";
 import { assertAdmin } from "./accounts.js";

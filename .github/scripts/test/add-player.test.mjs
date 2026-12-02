@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { findHockeyRefId, findHockeyDbId } from "../player-lookup-lib.mjs";
+import { findHockeyRefId } from "../player-lookup-lib.mjs";
 
 const script = new URL("../add-player.mjs", import.meta.url).pathname;
 const stub = new URL("./stub-fetch.mjs", import.meta.url).pathname;
@@ -13,7 +13,6 @@ const HEADER = "ID,Name,BirthDate,Pos,NHL,HockeyDB,PuckPedia";
 const TOR = "haymelu01,Luke Haymes,2003-07-28,F,TOR,248919,luke-haymes";
 const hrPage = (born) => `<span id="necro-birth" data-birth="${born}">x</span>`;
 const HR = (id) => `https://www.hockey-reference.com/players/${id[0]}/${id}.html`;
-const DB = "https://www.hockeydb.com/ihdb/stats/find_player.php?full_name=Joe%20Smith";
 const player = { Name: "Joe Smith", BirthDate: "2005-01-02", Pos: "D", NHL: "TOR", first: "Joe", last: "Smith" };
 
 const run = (p, pages, rows = [TOR]) => {
@@ -28,16 +27,16 @@ const run = (p, pages, rows = [TOR]) => {
   return { status: r.status, out: r.stdout + r.stderr, csv: readFileSync(join(dir, "src/data/static/2026-27/player_info.csv"), "utf-8") };
 };
 
-test("adds the player under his Hockey-Reference id, with the HockeyDB id", () => {
-  const r = run(player, { [HR("smithjo01")]: { body: hrPage("2005-01-02") }, [DB]: { url: "https://www.hockeydb.com/ihdb/stats/pdisplay.php?pid=555" } });
+test("adds the player under his Hockey-Reference id, leaving the HockeyDB id blank", () => {
+  const r = run(player, { [HR("smithjo01")]: { body: hrPage("2005-01-02") } });
   assert.equal(r.status, 0, r.out);
-  assert.equal(r.csv, `${HEADER}\n${TOR}\nsmithjo01,Joe Smith,2005-01-02,D,TOR,555,joe-smith`);
+  assert.equal(r.csv, `${HEADER}\n${TOR}\nsmithjo01,Joe Smith,2005-01-02,D,TOR,,joe-smith`);
 });
 
 test("takes the next Hockey-Reference id when an older namesake has the first", () => {
   const r = run(player, { [HR("smithjo01")]: { body: hrPage("1980-05-05") }, [HR("smithjo02")]: { body: hrPage("2005-01-02") } });
   assert.equal(r.status, 0, r.out);
-  assert.match(r.csv, /\nsmithjo02,Joe Smith,2005-01-02,D,TOR,,joe-smith$/); // HockeyDB not found: blank, back-filled later
+  assert.match(r.csv, /\nsmithjo02,Joe Smith,2005-01-02,D,TOR,,joe-smith$/);
 });
 
 test("no Hockey-Reference page: fails and writes nothing", () => {
@@ -54,8 +53,6 @@ test("a player already listed is not added twice; bad input fails the run", () =
   assert.notEqual(run({ ...player, Pos: "X" }, {}).status, 0);
 });
 
-test("findHockeyRefId gives up when the site will not answer; findHockeyDbId tells namesakes apart by birth year", async () => {
+test("findHockeyRefId gives up when the site will not answer", async () => {
   assert.equal(await findHockeyRefId({ first: "Joe", last: "Smith", birthDate: "2005-01-02" }, async () => null, () => {}), null);
-  const body = `<tr data-status='a'><a href="pdisplay.php?pid=1"><td class='col-yob'>1990</td></tr><tr data-status='b'><a href="pdisplay.php?pid=2"><td class='col-yob'>2005</td></tr>`;
-  assert.equal(await findHockeyDbId("Joe Smith", "2005-01-02", async () => ({ url: "https://x/find_player.php", body }), () => {}), "2");
 });

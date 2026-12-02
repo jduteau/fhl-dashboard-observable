@@ -4,27 +4,26 @@
 // Usage: node update-player-info.mjs <season> [period]   e.g. 2026-27 07
 //   (no period => every stats_pNN.csv of the season is checked)
 //
-// Designed to be polite, because Hockey-Reference and HockeyDB block bots and
+// Designed to be polite, because Hockey-Reference blocks bots and
 // high-frequency access:
 //   * Does nothing (zero network calls) when no player is missing.
 //   * Resolves name / birthdate / team from the NHL's own public API first
 //     (no bot protection), so Hockey-Reference is only hit for the leftovers.
-//   * Every Hockey-Reference / HockeyDB request is spaced 6-10s apart (random
+//   * Every Hockey-Reference request is spaced 6-10s apart (random
 //     jitter; HR's robots.txt asks for >= 3s), goes through one serial queue,
 //     and a run is capped at MAX_SITE_REQUESTS requests. Leftovers are simply
 //     picked up by the next daily run.
 //   * Any 403 / 429 / 503 / challenge page stops all further requests to that
-//     site for the run (no retries, no hammering). The player is still added
-//     with the fields that could be resolved; the missing HockeyDB id is
-//     back-filled on a later run.
+//     site for the run (no retries, no hammering).
 //   * Uses a plain identifying User-Agent and does not try to bypass
 //     challenges. The script never fails the workflow because of a site block.
 //
 // PuckPedia blocks scripted access outright, so its slug is derived from the
-// name (correct for ~99% of existing rows) and never fetched.
+// name (correct for ~99% of existing rows) and never fetched. HockeyDB blocks
+// automated access too, so its id is left blank (a Discord signing records it).
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "fs";
 import { csvParse } from "../../src/components/csv.js";
-import { appendPlayers, setHockeyDbId } from "./player-info-lib.mjs";
+import { appendPlayers } from "./player-info-lib.mjs";
 
 const MAX_SITE_REQUESTS = Number(process.env.MAX_SITE_REQUESTS ?? 40);
 const MIN_DELAY_MS = Number(process.env.MIN_DELAY_MS ?? 6000);
@@ -131,21 +130,6 @@ async function fetchHockeyRefPage(id) {
 }
 const decodeHtml = (s) => s.replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
 
-// ---------- HockeyDB id (1 slow request; unique name redirects straight to the player) ----------
-async function fetchHockeyDbId(name, birthDate) {
-  const res = await politeGet(`https://www.hockeydb.com/ihdb/stats/find_player.php?full_name=${encodeURIComponent(name)}`);
-  if (!res) return null;
-  const direct = res.url.match(/pdisplay\.php\?pid=(\d+)/);
-  if (direct) return direct[1];
-  // Several players share the name: pick the one whose year of birth matches.
-  const year = birthDate.slice(0, 4);
-  const rows = [...res.body.matchAll(/<tr data-status='[^']*'>[\s\S]*?pdisplay\.php\?pid=(\d+)[\s\S]*?<td class='col-yob'>(\d{4})<\/td>/g)];
-  const hits = rows.filter((r) => r[2] === year);
-  if (hits.length === 1) return hits[0][1];
-  log(`HockeyDB: ${hits.length === 0 ? "no" : "ambiguous"} match for ${name} (${birthDate}); left blank`);
-  return null;
-}
-
 // PuckPedia slug: "Marc Del Gaizo" -> "marc-del-gaizo" (not always exact, e.g. "marc-delgaizo"; fix by hand).
 const puckPediaSlug = (name) =>
   name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -166,16 +150,13 @@ const missing = new Map(); // id -> {team, pos}  (later files overwrite earlier 
 for (const f of statsFiles.filter(existsSync))
   for (const r of parseCsv(f)) if (r.hockeyRef && !known.has(r.hockeyRef)) missing.set(r.hockeyRef, { team: r.team, pos: r.pos });
 
-// Rows added earlier whose HockeyDB id could not be found yet get retried here too.
-const needsDb = info.filter((p) => !p.HockeyDB && p.BirthDate && !p.ID.startsWith("P-"));
-
-if (missing.size === 0 && needsDb.length === 0) {
+if (missing.size === 0) {
   log("player_info.csv already covers every player in the stats; nothing to do.");
   process.exit(0);
 }
-log(`${missing.size} player(s) missing from player_info.csv: ${[...missing.keys()].join(", ")}; ${needsDb.length} row(s) lacking a HockeyDB id`);
+log(`${missing.size} player(s) missing from player_info.csv: ${[...missing.keys()].join(", ")}`);
 
-const roster = missing.size ? await fetchNhlRosters(season) : [];
+const roster = await fetchNhlRosters(season);
 const added = [];
 
 for (const [id, st] of missing) {
@@ -199,23 +180,12 @@ for (const [id, st] of missing) {
   added.push({ ID: id, Name: name, BirthDate: birthDate, Pos: st.pos, NHL: team, HockeyDB: "", PuckPedia: puckPediaSlug(name) });
 }
 
-for (const p of [...added, ...needsDb]) {
-  const dbId = await fetchHockeyDbId(p.Name, p.BirthDate);
-  if (dbId) {
-    p.HockeyDB = dbId;
-    log(`${p.ID}: HockeyDB id ${dbId}`);
-  }
-}
-
-// Append new rows / patch back-filled ids, preserving the file's existing layout
-// (header, LF line endings, no trailing newline).
-let text = readFileSync(infoPath, "utf-8");
-for (const p of needsDb.filter((p) => p.HockeyDB)) text = setHockeyDbId(text, p.ID, p.HockeyDB);
-text = appendPlayers(text, added);
+// Append new rows, preserving the file's existing layout (header, LF line endings, no trailing newline).
+const text = appendPlayers(readFileSync(infoPath, "utf-8"), added);
 
 if (DRY_RUN) {
   log("DRY_RUN: would append:\n" + added.map((p) => Object.values(p).join(",")).join("\n"));
 } else {
   writeFileSync(infoPath, text);
-  log(`added ${added.length} player(s), back-filled ${needsDb.filter((p) => p.HockeyDB).length} HockeyDB id(s); ${siteRequests} site request(s) used`);
+  log(`added ${added.length} player(s); ${siteRequests} site request(s) used`);
 }

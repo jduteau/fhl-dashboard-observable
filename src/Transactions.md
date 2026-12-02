@@ -189,12 +189,12 @@ npButton.onclick = async () => {
   if (r.ok) {
     const {name, birthDate, pos, nhl} = r.data;
     npName.value = npBirth.value = "";
-    npStatus.textContent = `Found ${name} (${pos}, ${nhl === "---" ? "no NHL team" : nhl}, born ${birthDate}). The Hockey-Reference and HockeyDB ids are being looked up, which takes a minute or two; then the site rebuilds and he can be signed above.`;
+    npStatus.textContent = `Found ${name} (${pos}, ${nhl === "---" ? "no NHL team" : nhl}, born ${birthDate}). The Hockey-Reference id is being looked up, which takes a minute or two; then the site rebuilds and he can be signed above.`;
   } else npStatus.textContent = `FAILED: ${r.error}`;
 };
 display(html`<details style="margin-top:1rem;"><summary><strong>Commissioner: add a player to the player list</strong></summary>
   <p style="font-size:0.9em;">Type the name of a player who is not in the player list yet. His birth date, position and NHL team come from the NHL, his
-  Hockey-Reference and HockeyDB ids from those sites. Give the birth date only if two players share the name. He is a free agent until signed above.</p>
+  Hockey-Reference id from that site. Give the birth date only if two players share the name. He is a free agent until signed above.</p>
   <div style="display:flex; flex-direction:column; gap:0.5rem; max-width:32em;">
     ${npName}<label>Birth date (only if needed) ${npBirth}</label>${adminPlayerPw}<div>${npButton}</div>
   </div>${npStatus}</details>`);

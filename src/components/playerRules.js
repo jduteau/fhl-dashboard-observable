@@ -1,6 +1,6 @@
 // Adding a player to player_info.csv by hand (commissioner). The commissioner only types a name; the Worker finds the
 // birth date, position and NHL team on the NHL's API (lookupNhlPlayer) and the Add Player workflow finds the Hockey-Reference
-// and HockeyDB ids. Shared by the Worker and the workflow script, so it has no dependencies and takes `fetchJson` as a
+// id. Shared by the Worker and the workflow script, so it has no dependencies and takes `fetchJson` as a
 // parameter.
 
 export const NEW_PLAYER_POSITIONS = ["C", "LW", "RW", "D", "G"];
@@ -49,7 +49,7 @@ export async function lookupNhlPlayer(name, fetchJson, birthDate) {
   return { ...m, name: `${m.first} ${m.last}` };
 }
 
-// Validates what the lookup found and returns the player_info.csv row so far (no ID, no HockeyDB id). `nhlTeams` is the set of NHL
+// Validates what the lookup found and returns the player_info.csv row so far (no ID, blank HockeyDB id). `nhlTeams` is the set of NHL
 // team codes already in use in player_info.csv, so an unexpected code cannot create a new "team". Throws an Error naming the problem.
 export function cleanNewPlayer(raw, nhlTeams) {
   const name = typeof raw?.name === "string" ? raw.name.replace(/\s+/g, " ").trim() : "";
