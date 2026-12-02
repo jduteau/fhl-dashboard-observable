@@ -1,0 +1,46 @@
+{
+  "trades": [
+    {
+      "id": "b6314cf6-2a53-41be-b072-9331f9af751b",
+      "from": "PHI",
+      "to": "DET",
+      "give": {
+        "players": [
+          "gillsp01",
+          "spurgja01"
+        ],
+        "picks": []
+      },
+      "get": {
+        "players": [
+          "girarsa01"
+        ],
+        "picks": [
+          {
+            "pick": "VEG2",
+            "season": "2026-27"
+          }
+        ]
+      },
+      "acceptedAt": "2026-12-01T22:02:18.704Z"
+    },
+    {
+      "id": "fc77bc1e-e772-4bc1-b67a-1b13df73235c",
+      "from": "WSH",
+      "to": "VEG",
+      "give": {
+        "players": [
+          "mirosiv01"
+        ],
+        "picks": []
+      },
+      "get": {
+        "players": [
+          "mcdonry01"
+        ],
+        "picks": []
+      },
+      "acceptedAt": "2026-12-02T14:21:20.677Z"
+    }
+  ]
+}
