@@ -1,0 +1,13 @@
+{
+  "transactions": [
+    {
+      "id": "d7e1d86a-89b7-786d-8b76-65537463fbab",
+      "type": "sign",
+      "team": "TOR",
+      "player": "gawdigl01",
+      "salary": 1,
+      "contract": "C-27",
+      "at": "2026-12-03T13:55:59.185Z"
+    }
+  ]
+}
