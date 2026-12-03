@@ -41,6 +41,29 @@
         "picks": []
       },
       "acceptedAt": "2026-12-02T14:21:20.677Z"
+    },
+    {
+      "id": "fbf5d613-0ea7-4679-bec9-b55764ed02e2",
+      "from": "DAL",
+      "to": "TOR",
+      "give": {
+        "players": [
+          "spencjo01"
+        ],
+        "picks": []
+      },
+      "get": {
+        "players": [
+          "karlsli01"
+        ],
+        "picks": [
+          {
+            "pick": "COL3",
+            "season": "2026-27"
+          }
+        ]
+      },
+      "acceptedAt": "2026-12-03T21:05:43.744Z"
     }
   ]
 }
