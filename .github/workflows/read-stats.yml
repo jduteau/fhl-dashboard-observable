@@ -1,9 +1,10 @@
 name: Read Stats
 
 on:
-  # Run daily at 13:00 UTC (9am EDT / 8am EST).
+  # Run daily at 13:00 UTC (9am EDT / 8am EST). Hockey-Reference is sometimes late, so try again every two hours until
+  # the stats really change; stats-due.mjs makes the later runs skip once they have.
   schedule:
-    - cron: "0 13 * * *"
+    - cron: "0 13,15,17,19,21 * * *"
   # Run this workflow when triggered manually in GitHub's UI.
   workflow_dispatch:
     inputs:
@@ -21,6 +22,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # stats-due.mjs reads the history
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -31,19 +34,27 @@ jobs:
           SEASON_INPUT: ${{ inputs.season }}
           PERIOD_INPUT: ${{ inputs.period }}
         run: node .github/scripts/resolve-period.mjs "$SEASON_INPUT" "$PERIOD_INPUT"
+      # Manual runs skip this check, so they always read the stats
+      - name: Check whether today's stats are already in
+        id: due
+        if: github.event_name == 'schedule' && steps.resolve.outputs.period != ''
+        env:
+          SEASON: ${{ steps.resolve.outputs.season }}
+          PERIOD: ${{ steps.resolve.outputs.period }}
+        run: node .github/scripts/stats-due.mjs "$SEASON" "$PERIOD"
       - uses: pnpm/action-setup@v4
-        if: steps.resolve.outputs.period != ''
+        if: steps.resolve.outputs.period != '' && steps.due.outputs.due != 'false'
         with:
           package_json_file: FHLScripts/package.json
       - name: Build FHLScripts
-        if: steps.resolve.outputs.period != ''
+        if: steps.resolve.outputs.period != '' && steps.due.outputs.due != 'false'
         working-directory: FHLScripts
         run: |
           pnpm install --frozen-lockfile
           # lib/ is gitignored, so compile the TypeScript via projen first
           pnpm exec projen compile
       - name: Read stats
-        if: steps.resolve.outputs.period != ''
+        if: steps.resolve.outputs.period != '' && steps.due.outputs.due != 'false'
         env:
           SEASON: ${{ steps.resolve.outputs.season }}
           YEAR: ${{ steps.resolve.outputs.year }}
@@ -58,14 +69,14 @@ jobs:
             cp fhl_stats_overall.csv "src/data/static/${SEASON}/stats/stats_p${NEXT_PERIOD}.csv"
           fi
       - name: Add new players to player_info.csv
-        if: steps.resolve.outputs.period != ''
+        if: steps.resolve.outputs.period != '' && steps.due.outputs.due != 'false'
         continue-on-error: true
         env:
           SEASON: ${{ steps.resolve.outputs.season }}
           PERIOD: ${{ steps.resolve.outputs.period }}
         run: node .github/scripts/update-player-info.mjs "$SEASON" "$PERIOD"
       - name: Commit updated stats
-        if: steps.resolve.outputs.period != ''
+        if: steps.resolve.outputs.period != '' && steps.due.outputs.due != 'false'
         env:
           SEASON: ${{ steps.resolve.outputs.season }}
           PERIOD: ${{ steps.resolve.outputs.period }}

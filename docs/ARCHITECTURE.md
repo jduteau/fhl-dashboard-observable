@@ -26,7 +26,7 @@ flowchart LR
   end
   subgraph GitHub
     Repo[("Repository<br/>src/data/static/**")]
-    ReadStats["Read Stats<br/>(daily cron)"]
+    ReadStats["Read Stats<br/>(daily cron + retries)"]
     Moves["Apply Roster Moves"]
     Rec["Record Trades"]
     Deploy["Deploy"]
@@ -144,7 +144,7 @@ All workflows that change data commit to `master` as `github-actions[bot]`, and 
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| **Read Stats** (`read-stats.yml`) | Daily 13:00 UTC cron; manual (optional season/period) | Works out the current season and period (`.github/scripts/resolve-period.mjs`, from `seasons.csv` and `periods.csv`), builds `FHLScripts/`, scrapes hockey-reference.com into `stats_pNN.csv` (on a period's last day, the final stats drop, it also copies the file to `stats_p(NN+1).csv`, since the same stats open the next period; `resolve-period.mjs` outputs `next_period` for this), then adds any new players to `player_info.csv` (`update-player-info.mjs`, which prefers the NHL API and is rate-limited to be polite to scraped sites). |
+| **Read Stats** (`read-stats.yml`) | Daily 13:00 UTC cron, retried at 15:00, 17:00, 19:00 and 21:00; manual (optional season/period) | Works out the current season and period (`.github/scripts/resolve-period.mjs`, from `seasons.csv` and `periods.csv`), builds `FHLScripts/`, scrapes hockey-reference.com into `stats_pNN.csv` (on a period's last day, the final stats drop, it also copies the file to `stats_p(NN+1).csv`, since the same stats open the next period; `resolve-period.mjs` outputs `next_period` for this), then adds any new players to `player_info.csv` (`update-player-info.mjs`, which prefers the NHL API and is rate-limited to be polite to scraped sites). Hockey-reference is sometimes late, so a scheduled run is skipped only once `stats_pNN.csv` has been committed since 13:00 UTC (`stats-due.mjs`); manual runs always read. |
 | **Apply Roster Moves** (`apply-moves.yml`) | `roster-moves` dispatch from the Worker; daily schedule (04:30, 06:30, 08:30 UTC); manual "materialize" | On dispatch: validates and stores one team's moves in `moves/moves_pNN.json` (runs in parallel; see *Concurrent dispatches* below). On the schedule or a manual run (starting a new period; the schedule only acts when `due-period.mjs` finds the next period's start date reached and no roster for it, so the later runs are retries and a manual run beforehand makes it skip): applies the agreed trades, then every team's stored moves, and writes `rosters_p(NN+1).csv`; traded picks are rewritten in `draft_picks.csv`. |
 | **Record Trades** (`record-trades.yml`) | `trade-approved` dispatch from the Worker | Merges accepted trades into `trades/trades_pNN.json` (the public trade log). The Worker always sends *all* accepted trades for the period, so a dropped queued run cannot lose one. |
 | **Record Transactions** (`record-transactions.yml`) | `transaction` dispatch from the Worker | Adds (or removes) a batch of commissioner-entered free-agent signings, waiver cuts and waiver claims in `transactions/transactions_pNN.json`. Checked against the latest roster plus the transactions already recorded. |
@@ -194,7 +194,7 @@ the league email, with mentions disabled. Unset means off.
 ### 7. External data sources
 - **hockey-reference.com** (skater and goalie stats) via the scripts in `FHLScripts/`, a TypeScript project built with
   projen and pnpm inside the Read Stats workflow. Scraped sites block aggressive bots, so runs are polite and
-  failures simply retry the next day.
+  failures are simply retried by the next scheduled run.
 - **NHL public API** for player name, birthdate and team when adding new players.
 
 ### 8. Local, manual tooling (not part of the automated flow)
@@ -270,7 +270,7 @@ step only warns. Re-running materialize emails again, so untick the workflow's *
 counts one per period from an anchor in `league-report-lib.mjs` (period 4 of 2026-27 = 577) and must be re-anchored for a new season.
 
 ### Stats arrive
-Daily cron -> Read Stats scrapes the current period's stats, commits `stats_pNN.csv` (and any new `player_info.csv`
+Daily cron (retried every two hours until the stats change) -> Read Stats scrapes the current period's stats, commits `stats_pNN.csv` (and any new `player_info.csv`
 rows) -> Deploy rebuilds. No human involvement.
 
 ## Where each secret and setting lives

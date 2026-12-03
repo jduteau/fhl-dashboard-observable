@@ -1,5 +1,5 @@
 // Run with: node --test .github/scripts/test/cli-scripts.test.mjs
-// The small scripts the workflows run: resolve-period.mjs, record-trades.mjs and countActiveRoster.js, run for real
+// The small scripts the workflows run: resolve-period.mjs, stats-due.mjs, record-trades.mjs and countActiveRoster.js, run for real
 // against a throwaway league.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -65,6 +65,41 @@ test("resolve-period: when every period has ended there is nothing to do, and no
     assert.equal(r.status, 0);
     assert.match(r.stdout, /nothing to do/);
     assert.equal(existsSync(out), false);
+  } finally { rmSync(L.dir, { recursive: true, force: true }); }
+});
+
+// ---- stats-due.mjs ---------------------------------------------------------------------------
+
+test("stats-due: due until the period's stats file is committed after 13:00 UTC", () => {
+  const L = league();
+  try {
+    const git = (args, date) => {
+      const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...args],
+        { cwd: L.dir, encoding: "utf-8", env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } });
+      assert.equal(r.status, 0, r.stderr);
+    };
+    const commit = (name, text, date) => {
+      mkdirSync(join(L.s, SEASON, "stats"), { recursive: true });
+      writeFileSync(join(L.s, SEASON, "stats", name), text);
+      git(["add", "."], date);
+      git(["commit", "-qm", name], date);
+    };
+    const due = (now) => {
+      const out = join(L.dir, ".git", "gh-output");
+      rmSync(out, { force: true });
+      const r = run(L.dir, "stats-due.mjs", [SEASON, "03"], { GITHUB_OUTPUT: out, NOW: now });
+      assert.equal(r.status, 0, r.stderr);
+      return readFileSync(out, "utf-8");
+    };
+    git(["init", "-q"]);
+    commit("stats_p03.csv", "a\n", "2027-11-02T03:00:00Z"); // late manual run for the day before
+    assert.equal(due("2027-11-02T13:05:00Z"), "due=true\n");
+    commit("stats_p04.csv", "a\n", "2027-11-02T13:06:00Z"); // last day, old stats: only the next period's file is new
+    assert.equal(due("2027-11-02T15:05:00Z"), "due=true\n");
+    commit("stats_p03.csv", "b\n", "2027-11-02T15:06:00Z");
+    assert.equal(due("2027-11-02T17:05:00Z"), "due=false\n");
+    assert.equal(due("2027-11-03T00:30:00Z"), "due=false\n"); // delayed past midnight
+    assert.equal(due("2027-11-03T13:05:00Z"), "due=true\n");
   } finally { rmSync(L.dir, { recursive: true, force: true }); }
 });
 
