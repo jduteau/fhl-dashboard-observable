@@ -64,6 +64,33 @@
         ]
       },
       "acceptedAt": "2026-12-03T21:05:43.744Z"
+    },
+    {
+      "id": "9dd62e40-1968-4599-8c8e-a1ba672d2ad0",
+      "from": "DET",
+      "to": "WSH",
+      "give": {
+        "players": [
+          "bjorkol01",
+          "doanjo01",
+          "martibr02"
+        ],
+        "picks": [
+          {
+            "pick": "DET1",
+            "season": "2027-28"
+          }
+        ]
+      },
+      "get": {
+        "players": [
+          "jankoma01",
+          "kadrina01",
+          "kotkaje01"
+        ],
+        "picks": []
+      },
+      "acceptedAt": "2026-12-04T23:30:35.234Z"
     }
   ]
 }
