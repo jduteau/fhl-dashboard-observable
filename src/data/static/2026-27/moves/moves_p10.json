@@ -10,14 +10,16 @@
   },
   "DAL": {
     "promote": [
+      "mancivi01",
       "kulicji01",
       "poehlry01"
     ],
     "demote": [
       "schaere01",
-      "hymanza01"
+      "hymanza01",
+      "karlsli01"
     ],
-    "submittedAt": "2026-12-02T15:01:19.007Z"
+    "submittedAt": "2026-12-04T16:54:47.593Z"
   },
   "EDM": {
     "promote": [
