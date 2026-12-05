@@ -52,5 +52,18 @@
       "kudryki01"
     ],
     "submittedAt": "2026-12-05T01:26:07.099Z"
+  },
+  "UTA": {
+    "promote": [
+      "hughequ01",
+      "petteel01",
+      "lundeis01"
+    ],
+    "demote": [
+      "petteel02",
+      "butda01",
+      "obrieli01"
+    ],
+    "submittedAt": "2026-12-05T17:44:46.349Z"
   }
 }
