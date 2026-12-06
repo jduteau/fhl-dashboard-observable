@@ -111,5 +111,14 @@
       "hayesav01"
     ],
     "submittedAt": "2026-12-06T13:24:37.223Z"
+  },
+  "SJS": {
+    "promote": [
+      "mateyde01"
+    ],
+    "demote": [
+      "backlmi01"
+    ],
+    "submittedAt": "2026-12-06T15:16:49.111Z"
   }
 }
