@@ -83,5 +83,18 @@
       "martopo01"
     ],
     "submittedAt": "2026-12-06T06:52:52.812Z"
+  },
+  "PIT": {
+    "promote": [
+      "fabbrda01",
+      "kastema01",
+      "tolvaee01"
+    ],
+    "demote": [
+      "lundkni01",
+      "foersty01",
+      "mcbaija03"
+    ],
+    "submittedAt": "2026-12-06T11:13:58.494Z"
   }
 }
