@@ -121,5 +121,13 @@
       "backlmi01"
     ],
     "submittedAt": "2026-12-06T17:02:50.896Z"
+  },
+  "DET": {
+    "promote": [],
+    "demote": [
+      "hagelbr01",
+      "colansa01"
+    ],
+    "submittedAt": "2026-12-06T18:52:36.450Z"
   }
 }
