@@ -72,5 +72,16 @@
     "promote": [],
     "demote": [],
     "submittedAt": "2026-12-06T05:43:29.623Z"
+  },
+  "NYR": {
+    "promote": [
+      "mahurjo01",
+      "berggjo02"
+    ],
+    "demote": [
+      "zegratr01",
+      "martopo01"
+    ],
+    "submittedAt": "2026-12-06T06:52:52.812Z"
   }
 }
