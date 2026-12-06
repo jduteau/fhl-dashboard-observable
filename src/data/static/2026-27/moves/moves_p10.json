@@ -147,5 +147,14 @@
       "kyroujo01"
     ],
     "submittedAt": "2026-12-06T20:41:53.141Z"
+  },
+  "TOR": {
+    "promote": [
+      "gawdigl01"
+    ],
+    "demote": [
+      "engluan01"
+    ],
+    "submittedAt": "2026-12-06T21:55:41.574Z"
   }
 }
