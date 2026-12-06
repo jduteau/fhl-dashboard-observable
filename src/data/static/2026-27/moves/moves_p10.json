@@ -96,5 +96,20 @@
       "mcbaija03"
     ],
     "submittedAt": "2026-12-06T11:13:58.494Z"
+  },
+  "WPG": {
+    "promote": [
+      "gudbrer01",
+      "horvabo01",
+      "boesebr01",
+      "zibanmi01"
+    ],
+    "demote": [
+      "crevilo01",
+      "desimni01",
+      "wrighsh01",
+      "hayesav01"
+    ],
+    "submittedAt": "2026-12-06T13:24:37.223Z"
   }
 }
