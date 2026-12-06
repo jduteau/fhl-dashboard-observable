@@ -127,5 +127,14 @@
       "colansa01"
     ],
     "submittedAt": "2026-12-06T18:52:36.450Z"
+  },
+  "CHI": {
+    "promote": [
+      "sandira01"
+    ],
+    "demote": [
+      "svechfe01"
+    ],
+    "submittedAt": "2026-12-06T19:44:25.370Z"
   }
 }
