@@ -91,6 +91,29 @@
         "picks": []
       },
       "acceptedAt": "2026-12-04T23:30:35.234Z"
+    },
+    {
+      "id": "6e72fd10-51ed-4562-a710-2473f5de55ca",
+      "from": "SJS",
+      "to": "VEG",
+      "give": {
+        "players": [
+          "lakovly01"
+        ],
+        "picks": []
+      },
+      "get": {
+        "players": [
+          "kapanol01"
+        ],
+        "picks": [
+          {
+            "pick": "VEG2",
+            "season": "2027-28"
+          }
+        ]
+      },
+      "acceptedAt": "2026-12-06T16:06:21.628Z"
     }
   ]
 }
