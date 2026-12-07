@@ -28,3 +28,45 @@ export function setHockeyDbId(text, id, dbId) {
     })
     .join("");
 }
+
+// Sets the NHL team on the rows whose player ID is a key of `teams` ({id: team}), where it differs. Returns the new text
+// and the changes made ([{id, from, to}]); every other line is left exactly as it was.
+export function setNhlTeams(text, teams) {
+  const parts = text.split(/(\r?\n)/);
+  const header = csvParseRows(parts[0].replace(/^﻿/, ""))[0] ?? [];
+  const col = header.map((h) => h.trim()).indexOf("NHL");
+  const changes = [];
+  if (col < 0) return { text, changes };
+  const out = parts
+    .map((part, i) => {
+      if (i % 2 === 1 || i === 0) return part;
+      const fields = csvParseRows(part)[0];
+      const id = fields?.[0].trim();
+      if (!id || !Object.hasOwn(teams, id) || !teams[id] || (fields[col] ?? "") === teams[id]) return part;
+      changes.push({ id, from: fields[col] ?? "", to: teams[id] });
+      fields[col] = teams[id];
+      return csvLine(fields);
+    })
+    .join("");
+  return { text: out, changes };
+}
+
+// player_multiple_teams.csv (PLAYERS,TEAM) records the "xTM" marker a traded player had when his current club was last
+// worked out. Upserts {id: marker}: an existing row gets the new marker, a new player is appended; other lines are
+// untouched. A missing/empty file starts from the header.
+export function upsertMultipleTeams(text, markers) {
+  text = text || "PLAYERS,TEAM";
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const remaining = { ...markers };
+  const parts = text.split(/(\r?\n)/);
+  const out = parts.map((part, i) => {
+    if (i % 2 === 1 || i === 0) return part;
+    const fields = csvParseRows(part)[0];
+    const id = fields?.[0].trim();
+    if (!id || !Object.hasOwn(remaining, id)) return part;
+    const marker = remaining[id];
+    delete remaining[id];
+    return fields[1] === marker ? part : csvLine([fields[0], marker]);
+  });
+  return out.join("") + Object.entries(remaining).map(([id, m]) => eol + csvLine([id, m])).join("");
+}

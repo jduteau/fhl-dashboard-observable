@@ -1,5 +1,9 @@
 // Adds players that appear in a stats download but are missing from
-// src/data/static/<season>/player_info.csv.
+// src/data/static/<season>/player_info.csv, and keeps the NHL column of existing players in step with the stats
+// download (the stats file wins). A stats team of "2TM", "3TM" ... (traded during the season) is resolved to the
+// player's current club through the NHL rosters; if that fails the player_info team is left as it is. Resolved
+// players are noted in player_multiple_teams.csv (PLAYERS,TEAM = the xTM marker), so they are only looked up again
+// when the marker changes (2TM -> 3TM).
 //
 // Usage: node update-player-info.mjs <season> [period]   e.g. 2026-27 07
 //   (no period => every stats_pNN.csv of the season is checked)
@@ -23,7 +27,7 @@
 // automated access too, so its id is left blank (a Discord signing records it).
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "fs";
 import { csvParse } from "../../src/components/csv.js";
-import { appendPlayers } from "./player-info-lib.mjs";
+import { appendPlayers, setNhlTeams, upsertMultipleTeams } from "./player-info-lib.mjs";
 
 const MAX_SITE_REQUESTS = Number(process.env.MAX_SITE_REQUESTS ?? 40);
 const MIN_DELAY_MS = Number(process.env.MIN_DELAY_MS ?? 6000);
@@ -147,14 +151,30 @@ const statsFiles = periodArg
   : readdirSync(`${seasonDir}/stats`).filter((f) => /^stats_p\d+\.csv$/.test(f)).sort().map((f) => `${seasonDir}/stats/${f}`);
 
 const missing = new Map(); // id -> {team, pos}  (later files overwrite earlier ones)
+const statTeam = {}; // id -> team in the newest stats file that lists the player
 for (const f of statsFiles.filter(existsSync))
-  for (const r of parseCsv(f)) if (r.hockeyRef && !known.has(r.hockeyRef)) missing.set(r.hockeyRef, { team: r.team, pos: r.pos });
+  for (const r of parseCsv(f)) {
+    if (!r.hockeyRef) continue;
+    if (!known.has(r.hockeyRef)) missing.set(r.hockeyRef, { team: r.team, pos: r.pos });
+    if (/^([A-Z]{3}|\d+TM)$/.test(r.team ?? "")) statTeam[r.hockeyRef] = r.team;
+  }
 
-if (missing.size === 0) {
-  log("player_info.csv already covers every player in the stats; nothing to do.");
+// Existing players whose team differs from the stats, or who were traded (xTM) and are not yet resolved for that marker
+const infoById = new Map(info.map((p) => [p.ID, p]));
+const multiPath = `${seasonDir}/player_multiple_teams.csv`;
+const resolved = new Map(existsSync(multiPath) ? parseCsv(multiPath).map((r) => [r.PLAYERS?.trim(), r.TEAM?.trim()]) : []);
+const toSync = Object.entries(statTeam).filter(([id, t]) => {
+  const p = infoById.get(id);
+  if (!p) return false;
+  if (/^\d+TM$/.test(t)) return !(resolved.get(id) === t && /^[A-Z]{3}$/.test(p.NHL)); // already worked out for this marker
+  return p.NHL !== t;
+});
+
+if (missing.size === 0 && toSync.length === 0) {
+  log("player_info.csv already covers every player in the stats, with matching teams; nothing to do.");
   process.exit(0);
 }
-log(`${missing.size} player(s) missing from player_info.csv: ${[...missing.keys()].join(", ")}`);
+if (missing.size) log(`${missing.size} player(s) missing from player_info.csv: ${[...missing.keys()].join(", ")}`);
 
 const roster = await fetchNhlRosters(season);
 const added = [];
@@ -180,12 +200,30 @@ for (const [id, st] of missing) {
   added.push({ ID: id, Name: name, BirthDate: birthDate, Pos: st.pos, NHL: team, HockeyDB: "", PuckPedia: puckPediaSlug(name) });
 }
 
+// Team updates for players already in player_info.csv. xTM -> current club from the NHL rosters (by name and birth
+// date, falling back to the Hockey-Reference id); no unique match -> unchanged.
+const teamUpdates = {};
+const newMarkers = {};
+for (const [id, t] of toSync) {
+  if (!/^\d+TM$/.test(t)) { teamUpdates[id] = t; continue; }
+  const p = infoById.get(id);
+  let hits = roster.filter((e) => normalize(`${e.first}${e.last}`) === normalize(p.Name ?? ""));
+  if (hits.length > 1) hits = hits.filter((e) => e.birthDate === p.BirthDate);
+  const hit = hits.length === 1 ? hits[0] : matchHockeyRefId(id, roster);
+  if (hit) { teamUpdates[id] = hit.team; newMarkers[id] = t; }
+  else log(`${id}: stats say ${t} but no NHL roster match; team left as ${p.NHL}`);
+}
+
 // Append new rows, preserving the file's existing layout (header, LF line endings, no trailing newline).
-const text = appendPlayers(readFileSync(infoPath, "utf-8"), added);
+const appended = appendPlayers(readFileSync(infoPath, "utf-8"), added);
+const { text, changes } = setNhlTeams(appended, teamUpdates);
+for (const c of changes) log(`${c.id}: team ${c.from} -> ${c.to}`);
+const multiText = Object.keys(newMarkers).length ? upsertMultipleTeams(existsSync(multiPath) ? readFileSync(multiPath, "utf-8") : "", newMarkers) : null;
 
 if (DRY_RUN) {
-  log("DRY_RUN: would append:\n" + added.map((p) => Object.values(p).join(",")).join("\n"));
+  log("DRY_RUN: would append:\n" + added.map((p) => Object.values(p).join(",")).join("\n") + `\n(${changes.length} team change(s))`);
 } else {
   writeFileSync(infoPath, text);
-  log(`added ${added.length} player(s); ${siteRequests} site request(s) used`);
+  if (multiText !== null) writeFileSync(multiPath, multiText);
+  log(`added ${added.length} player(s), changed ${changes.length} team(s); ${siteRequests} site request(s) used`);
 }

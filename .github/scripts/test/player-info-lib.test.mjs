@@ -1,7 +1,7 @@
 // Run with: node --test .github/scripts/test/player-info-lib.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { appendPlayers, setHockeyDbId } from "../player-info-lib.mjs";
+import { appendPlayers, setHockeyDbId, setNhlTeams, upsertMultipleTeams } from "../player-info-lib.mjs";
 
 const HEADER = "ID,Name,BirthDate,Pos,NHL,HockeyDB,PuckPedia";
 const file = (...lines) => lines.join("\n"); // no trailing newline, like the real file
@@ -40,4 +40,19 @@ test("setHockeyDbId: ids with regex characters are matched literally; BOM, CRLF 
 test("setHockeyDbId: a file with no HockeyDB column is left alone", () => {
   const text = file("ID,Name", "a01,Ann");
   assert.equal(setHockeyDbId(text, "a01", "1"), text);
+});
+
+test("setNhlTeams: changes only differing teams on the right rows, reports them, keeps layout", () => {
+  const text = ["﻿" + HEADER, 'a01,"Smith, Jr.",2000-01-01,C,ANA,,x', "b01,Bob Two,1999-02-02,D,BOS,222,bob", "c01,Cy,1999-02-02,D,TOR,,c"].join("\r\n");
+  const { text: out, changes } = setNhlTeams(text, { a01: "SEA", b01: "BOS", zzz: "VAN", c01: "" });
+  assert.equal(out, ["﻿" + HEADER, 'a01,"Smith, Jr.",2000-01-01,C,SEA,,x', "b01,Bob Two,1999-02-02,D,BOS,222,bob", "c01,Cy,1999-02-02,D,TOR,,c"].join("\r\n"));
+  assert.deepEqual(changes, [{ id: "a01", from: "ANA", to: "SEA" }]);
+  assert.equal(setNhlTeams("ID,Name\na01,Ann", { a01: "SEA" }).text, "ID,Name\na01,Ann");
+});
+
+test("upsertMultipleTeams: updates a changed marker, appends new players, creates the header for an empty file", () => {
+  const text = "PLAYERS,TEAM\na01,2TM\nb01,2TM";
+  assert.equal(upsertMultipleTeams(text, { a01: "3TM", c01: "2TM" }), "PLAYERS,TEAM\na01,3TM\nb01,2TM\nc01,2TM");
+  assert.equal(upsertMultipleTeams(text, { b01: "2TM" }), text);
+  assert.equal(upsertMultipleTeams("", { a01: "2TM" }), "PLAYERS,TEAM\na01,2TM");
 });
