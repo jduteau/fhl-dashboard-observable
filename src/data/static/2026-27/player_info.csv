@@ -60,7 +60,7 @@ bennimi01,Michael Benning,2002-01-05,D,FLA,215692,michael-benning
 bennja01,Jamie Benn,1989-07-18,LW,DAL,102290,jamie-benn
 benoisi01,Simon Benoit,1998-09-19,D,PHI,186185,simon-benoit
 bensoza01,Zach Benson,2005-05-12,LW,BUF,240680,zach-benson
-berarbr02,Brett Berard,2002-09-09,LW,NYR,217360,brett-berard
+berarbr02,Brett Berard,2002-09-09,LW,MTL,217360,brett-berard
 berezma01,Maksim Berezkin,2001-10-12,LW,EDM,232665,maksim-berezkin
 berggjo02,Jonatan Berggren,2000-07-16,RW,STL,210840,jonatan-berggren
 berglja01,Jack Berglund,2006-04-10,F,PHI,266474,jack-berglund
@@ -196,7 +196,7 @@ cuyllwi01,William Cuylle,2002-02-05,LW,NYR,216311,william-cuylle
 czataet01,Ethan Czata,2007-05-29,C,TBL,271121,ethan-czata
 daccojo01,Joey Daccord,1996-08-19,G,SEA,182232,joey-daccord
 dachco01,Colton Dach,2003-01-04,C,EDM,227279,colton-dach
-dachki01,Kirby Dach,2001-01-21,C,MTL,197655,kirby-dach
+dachki01,Kirby Dach,2001-01-21,C,DET,197655,kirby-dach
 dagenma01,Maddox Dagenais,2008-03-27,C,STL,287740,maddox-dagenais
 dahlira01,Rasmus Dahlin,2000-04-13,D,BUF,201658,rasmus-dahlin
 danauph01,Phillip Danault,1993-02-24,C,MTL,122605,phillip-danault
@@ -562,7 +562,7 @@ landega01,Gabriel Landeskog,1992-11-23,LW,COL,118530,gabriel-landeskog
 lankike01,Kevin Lankinen,1995-04-28,G,VAN,169515,kevin-lankinen
 lapiehe01,Hendrix Lapierre,2002-02-09,C,PIT,216556,hendrix-lapierre
 lardini01,Nick Lardis,2005-07-08,LW,CHI,248626,nick-lardis
-larkidy01,Dylan Larkin,1996-07-30,C,DET,160580,dylan-larkin
+larkidy01,Dylan Larkin,1996-07-30,C,MTL,160580,dylan-larkin
 larssad01,Adam Larsson,1992-11-12,D,SEA,118565,adam-larsson
 laughsc01,Scott Laughton,1994-05-30,C,LAK,128062,scott-laughton
 lauzoje01,Jeremy Lauzon,1997-04-28,D,VEG,169608,jeremy-lauzon
@@ -832,7 +832,7 @@ raddyta01,Taylor Raddysh,1998-02-18,RW,NYR,177601,taylor-raddysh
 rakelri01,Rickard Rakell,1993-05-05,RW,PIT,130557,rickard-rakell
 rantami01,Mikko Rantanen,1996-10-29,RW,DAL,162163,mikko-rantanen
 rasmumi01,Michael Rasmussen,1999-04-17,C,DET,178651,michael-rasmussen
-ratyaa01,Aatu Räty,2002-11-14,C,VAN,227734,aatu-raty
+ratyaa01,Aatu Räty,2002-11-14,C,TOR,227734,aatu-raty
 rautibe01,Benjamin Rautiainen,2005-06-12,C,TBL,266362,benjamin-rautiainen
 ravenjo01,Joshua Ravensbergen,2006-11-27,G,SJS,270166,joshua-ravensbergen
 raymolu01,Lucas Raymond,2002-03-28,LW,DET,218392,lucas-raymond
@@ -841,9 +841,9 @@ rehkoca01,Carson Rehkopf,2005-01-07,LW,SEA,248740,carson-rehkopf
 reichlu01,Lukas Reichel,2002-05-17,LW,BOS,226504,lukas-reichel
 reidca01,Cameron Reid,2007-04-08,D,NSH,271146,cameron-reid
 reidch01,Chase Reid,2007-12-30,D,SEA,272247,chase-reid
-reillmi01,Mike Reilly,1993-07-13,D,CAR,143097,mike-reilly
+reillmi01,Mike Reilly,1993-07-13,D,COL,143097,mike-reilly
 reinbda01,David Reinbacher,2004-10-25,D,MTL,247058,david-reinbacher
-reinhco01,Cole Reinhardt,2000-02-01,LW,FLA,196083,cole-reinhardt
+reinhco01,Cole Reinhardt,2000-02-01,LW,VAN,196083,cole-reinhardt
 reinhsa01,Sam Reinhart,1995-11-06,C,FLA,132239,sam-reinhart
 rempema01,Matt Rempe,2002-06-29,C,NYR,216250,matt-rempe
 reschco01,Cole Reschny,2007-04-06,C,CGY,263186,cole-reschny
@@ -887,7 +887,7 @@ sandiax01,Axel Sandin Pellikka,2005-03-11,D,DET,249530,axel-sandin-pellikka
 sandira01,Rasmus Sandin,2000-03-07,D,WSH,207946,rasmus-sandin
 sanhetr01,Travis Sanheim,1996-03-29,D,PHI,166828,travis-sanheim
 sarosju01,Juuse Saros,1995-04-19,G,NSH,161740,juuse-saros
-sassoma01,Max Sasson,2000-09-05,F,VAN,208440,max-sasson
+sassoma01,Max Sasson,2000-09-05,F,NYR,208440,max-sasson
 savoima01,Matthew Savoie,2004-01-01,C,EDM,227300,matthew-savoie
 sawchgr01,Gracyn Sawchyn,2005-01-19,C,FLA,248130,gracyn-sawchyn
 schaema01,Matthew Schaefer,2007-09-05,D,NYI,271150,matthew-schaefer
@@ -964,7 +964,7 @@ stenbiv01,Ivar Stenberg,2007-09-30,LW,SJS,273059,ivar-stenberg
 stenbot01,Otto Stenberg,2005-05-29,C,STL,248005,otto-stenberg
 stenlke01,Kevin Stenlund,1996-09-20,C,UTA,180806,kevin-stenlund
 stephch02,Chandler Stephenson,1994-04-22,C,SEA,130705,chandler-stephenson
-stevecl01,Clay Stevenson,1999-03-03,G,WPG,208292,clay-stevenson
+stevecl01,Clay Stevenson,1999-03-03,G,WSH,208292,clay-stevenson
 stigate01,Teddy Stiga,2006-04-05,F,NSH,262581,teddy-stiga
 stivajo01,Jack St. Ivany,1999-07-22,D,WSH,196276,jack-st-ivany
 stolaan01,Anthony Stolarz,1994-01-20,G,TOR,144264,anthony-stolarz
@@ -998,7 +998,7 @@ thomaro01,Robert Thomas,1999-07-02,C,STL,187472,robert-thomas
 thompai01,Aidan Thompson,2002-02-18,C,NYR,217729,aidan-thompson
 thomplo01,Logan Thompson,1997-02-25,G,WSH,177085,logan-thompson
 thompta01,Tage Thompson,1997-10-30,C,BUF,177831,tage-thompson
-thrunhe01,Henry Thrun,2001-03-12,D,TOR,209469,henry-thrun
+thrunhe01,Henry Thrun,2001-03-12,D,WPG,209469,henry-thrun
 timmico01,Conor Timmins,1998-09-18,D,BUF,187449,conor-timmins
 tippeow01,Owen Tippett,1999-02-16,RW,PHI,180592,owen-tippett
 tkachbr01,Brady Tkachuk,1999-09-16,LW,FLA,187580,brady-tkachuk
@@ -1137,7 +1137,7 @@ lettivi01,Vinni Lettieri,1995-02-06,C,TOR,147864,vinni-lettieri
 blackco02,Colin Blackwell,1993-03-28,C,FLA,143113,colin-blackwell
 brindsk01,Skyler Brind'Amour,1999-07-27,C,CAR,200399,skyler-brindamour
 gauchja01,Jacob Gaucher,2001-03-09,F,PHI,209523,jacob-gaucher
-glendlu01,Luke Glendenning,1989-04-28,C,NYR,116638,luke-glendenning
+glendlu01,Luke Glendenning,1989-04-28,C,CHI,116638,luke-glendenning
 jonesbe01,Ben Jones,1999-02-26,F,CGY,176798,ben-jones
 macleky01,Kyle MacLean,1999-04-29,F,NYI,187403,kyle-maclean
 makarta01,Taylor Makar,2001-03-13,LW,COL,210429,taylor-makar
