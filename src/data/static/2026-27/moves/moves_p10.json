@@ -156,5 +156,14 @@
       "engluan01"
     ],
     "submittedAt": "2026-12-06T21:55:41.574Z"
+  },
+  "CGY": {
+    "promote": [
+      "laughsc01"
+    ],
+    "demote": [
+      "lindhel01"
+    ],
+    "submittedAt": "2026-12-07T00:24:28.846Z"
   }
 }
