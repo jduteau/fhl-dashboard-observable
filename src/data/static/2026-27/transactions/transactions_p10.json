@@ -8,6 +8,15 @@
       "salary": 1,
       "contract": "C-27",
       "at": "2026-12-03T13:55:59.185Z"
+    },
+    {
+      "id": "1f5abf2b-21fc-5a93-8761-5ff35355a9b4",
+      "type": "sign",
+      "team": "CHI",
+      "player": "lyubuil01",
+      "salary": 1,
+      "contract": "C-27",
+      "at": "2026-12-07T02:49:41.229Z"
     }
   ]
 }
