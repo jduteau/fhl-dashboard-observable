@@ -6,7 +6,7 @@ on:
   # Run this workflow after Read Stats, Apply Roster Moves, Record Trades, Record Transactions or Add Player completes (pushes made with
   # GITHUB_TOKEN don't trigger the push event above).
   workflow_run:
-    workflows: ["Read Stats", "Apply Roster Moves", "Record Trades", "Record Transactions", "Add Player"]
+    workflows: ["Read Stats", "Apply Roster Moves", "Record Trades", "Record Transactions", "Add Player", "Discord Signing"]
     types: [completed]
   # Run this workflow once per day, at 10:15 UTC
   # schedule: [{cron: "15 10 * * *"}]
