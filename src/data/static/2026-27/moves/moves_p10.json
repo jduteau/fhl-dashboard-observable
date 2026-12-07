@@ -150,12 +150,14 @@
   },
   "TOR": {
     "promote": [
+      "raddyta01",
       "gawdigl01"
     ],
     "demote": [
-      "engluan01"
+      "engluan01",
+      "sunieay01"
     ],
-    "submittedAt": "2026-12-06T21:55:41.574Z"
+    "submittedAt": "2026-12-07T01:25:42.832Z"
   },
   "CGY": {
     "promote": [
