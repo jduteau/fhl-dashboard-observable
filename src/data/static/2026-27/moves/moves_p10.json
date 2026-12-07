@@ -130,12 +130,14 @@
   },
   "CHI": {
     "promote": [
-      "sandira01"
+      "sandira01",
+      "marjavi01"
     ],
     "demote": [
+      "chychja01",
       "svechfe01"
     ],
-    "submittedAt": "2026-12-06T19:44:25.370Z"
+    "submittedAt": "2026-12-07T01:31:51.437Z"
   },
   "VEG": {
     "promote": [
