@@ -6,6 +6,8 @@ toc: false
 # Team Standings and Rankings
 
 ```js
+import {markRow} from "./components/myTeam.js";
+
 // Load the data files
 const teamInfo = await FileAttachment("./data/standings.json").json();
 const _params = new URLSearchParams(window.location.search);
@@ -115,6 +117,7 @@ const playoffMatchups = _qualified.slice(0, Math.floor(_n / 2)).map((t, i) => {
               gstatRank: "GRank",
             },
             format: {
+              teamName: markRow,
               goals: x => x.toLocaleString("en-US"),
               assists: x => x.toLocaleString("en-US"),
               toughness: x => x.toLocaleString("en-US"),
@@ -150,6 +153,7 @@ const playoffMatchups = _qualified.slice(0, Math.floor(_n / 2)).map((t, i) => {
     ${Inputs.table(playoffMatchups, {
       columns: ["seed", "teamName", "division", "divWinner", "oppSeed", "oppName", "oppDivision"],
       header: {seed: "Seed", teamName: "Team", division: "Division", divWinner: "Div Winner", oppSeed: "Seed", oppName: "Opponent", oppDivision: "Division"},
+      format: {teamName: markRow, oppName: markRow},
       width: {seed: 40, teamName: 130, division: 90, divWinner: 70, oppSeed: 40, oppName: 130, oppDivision: 90},
       rows: 9,
       select: false
@@ -157,7 +161,7 @@ const playoffMatchups = _qualified.slice(0, Math.floor(_n / 2)).map((t, i) => {
     ${playoffIneligible.length ? html`<h4>Ineligible (negative bank balance)</h4>${Inputs.table(playoffIneligible, {
       columns: ["teamName", "division", "overallRank", "bank"],
       header: {teamName: "Team", division: "Division", overallRank: "Overall", bank: "Bank"},
-      format: {bank: x => x.toFixed(2)},
+      format: {teamName: markRow, bank: x => x.toFixed(2)},
       select: false
     })}` : ""}
   </div>
@@ -198,6 +202,7 @@ const playoffMatchups = _qualified.slice(0, Math.floor(_n / 2)).map((t, i) => {
         record: "Record"
       },
       format: {
+        team: markRow,
         goals: x => x.toLocaleString("en-US"),
         assists: x => x.toLocaleString("en-US"),
         toughness: x => x.toLocaleString("en-US"),

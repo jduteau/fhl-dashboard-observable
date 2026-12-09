@@ -8,6 +8,23 @@ const _seasonsRaw = csvParse(stripBom(readFileSync("src/data/static/seasons.csv"
 const _seasons = _seasonsRaw.filter(s => s.stub !== "true").map(s => s.season);
 const _currentSeason = _seasonsRaw.find(s => s.current === "true")?.season || _seasons[_seasons.length - 1];
 
+// The league's teams for the "My team" picker (src/js/my-team.js): the current season's teams and owners, plus every name
+// a team has had in any season so tables that show team names (not abbreviations) can be highlighted too.
+const _readSeasonCsv = (season, file) => {
+  try { return csvParse(stripBom(readFileSync(`src/data/static/${season}/${file}`, "utf-8"))); } catch { return []; }
+};
+const _owners = new Map(_readSeasonCsv(_currentSeason, "owners.csv").map(o => [o.ABBR, o.OWNER]));
+const _names = new Map();
+for (const season of _seasons) {
+  for (const t of _readSeasonCsv(season, "team_info.csv")) {
+    if (!_names.has(t.ABBR)) _names.set(t.ABBR, new Set());
+    if (t.NAME) _names.get(t.ABBR).add(t.NAME);
+  }
+}
+const _teams = _readSeasonCsv(_currentSeason, "team_info.csv")
+  .map(t => ({abbr: t.ABBR, name: t.NAME, owner: _owners.get(t.ABBR) ?? "", names: [...(_names.get(t.ABBR) ?? [])]}))
+  .sort((a, b) => a.abbr.localeCompare(b.abbr));
+
 // Evaluated when the config loads (i.e. at build time), so this is the build timestamp
 const _builtAt = new Date().toLocaleString("en-US", {
   dateStyle: "long",
@@ -49,14 +66,19 @@ export default {
   // Content to add to the head of the page, e.g. for a favicon:
   head: `<link rel="icon" href="observable.png" type="image/png" sizes="32x32">
 <link rel="stylesheet" href="/styles/responsive.css">
+<link rel="stylesheet" href="/styles/my-team.css">
 <script>window.FHL_SEASONS = ${JSON.stringify({seasons: _seasons, currentSeason: _currentSeason})};</script>
+<script>window.FHL_TEAMS = ${JSON.stringify(_teams)};</script>
 <script src="/js/season-selector.js"></script>
+<script src="/js/my-team.js"></script>
 <script src="/js/tabs.js"></script>`,
 
   // Season selector HTML rendered in every page header
   header: `<div id="fhl-season-bar" style="display:flex;align-items:center;gap:0.5rem;padding:0.4rem 1rem;font-size:0.875rem;border-bottom:1px solid var(--theme-border,#e0e0e0)">
   <span style="margin-left:auto;display:flex;align-items:center;gap:0.4rem">
-    <label for="fhl-season-select" style="font-size:0.8rem">Season:</label>
+    <label for="fhl-my-team-select" style="font-size:0.8rem" title="Your team is highlighted on every page (remembered in this browser)">My team:</label>
+    <select id="fhl-my-team-select" style="font-size:0.8rem;padding:2px 6px;border:1px solid var(--theme-border,#ccc);border-radius:4px"></select>
+    <label for="fhl-season-select" style="font-size:0.8rem;margin-left:0.6rem" style="font-size:0.8rem">Season:</label>
     <select id="fhl-season-select" style="font-size:0.8rem;padding:2px 6px;border:1px solid var(--theme-border,#ccc);border-radius:4px"></select>
   </span>
 </div>`,

@@ -7,6 +7,7 @@ toc: false
 
 ```js
 import {playerLinksFormat} from "./components/playerLink.js";
+import {defaultTeam} from "./components/myTeam.js";
 
 // Load the playoff roster data
 const teamInfo = await FileAttachment("./data/playoffRosters.json").json();
@@ -28,7 +29,7 @@ if (_sd.availablePeriods.length === 0) {
 ```js
 // Create selectors only if we have data
 const teamSelector = _sd.availablePeriods.length > 0 ? 
-  Inputs.select(_sd.teams, {label: "Select Team:"}) : null;
+  Inputs.select(_sd.teams, {label: "Select Team:", value: defaultTeam(_sd.teams)}) : null;
 const selectedTeam = teamSelector ? Generators.input(teamSelector) : null;
 
 const periodSelector = _sd.availablePeriods.length > 0 ? 

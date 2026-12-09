@@ -33,7 +33,7 @@ Local preview reads the data files in the repo; submitting moves or trades from 
 | Stats Visualizations | Charts |
 | Playoffs / Playoff Statistics | Bracket and team-vs-team playoff stats |
 
-A season selector applies to every page; seasons are defined in `src/data/static/seasons.csv`.
+A season selector applies to every page; seasons are defined in `src/data/static/seasons.csv`. A "My team" picker next to it highlights a GM's team on every page (remembered in that browser).
 
 ## Repository layout
 
@@ -42,7 +42,7 @@ A season selector applies to every page; seasons are defined in `src/data/static
 ├─ src/
 │  ├─ *.md                     # dashboard pages
 │  ├─ components/              # shared JS: loadfiles.js (stats, seasons), leagueRules.js (league rules), trades.js, ...
-│  ├─ js/, styles/             # scripts and styles shared by the pages (season selector, tabs, responsive layout)
+│  ├─ js/, styles/             # scripts and styles shared by the pages (season selector, My team, tabs, responsive layout)
 │  └─ data/
 │     ├─ *.json.js, *.csv.js   # build-time data loaders (CSV -> JSON for the pages)
 │     └─ static/

@@ -13,6 +13,7 @@ team cash, taken off from the period the cut takes effect (half the salary, for 
 
 ```js
 import {callWorker} from "./components/trades.js";
+import {mineClass} from "./components/myTeam.js";
 import {waiverCost} from "./components/leagueRules.js";
 import {pendingTransactions, applyPendingTransactions, describeTransaction, parseTransactionLines} from "./components/transactions.js";
 
@@ -41,7 +42,7 @@ const logStatus = (t) => t.skipped ? html`<em style="color:#b91c1c;">Not applied
   : t.appliedAt ? html`<em>Completed (in period ${t.period}'s rosters)</em>`
   : html`<em>Recorded; takes effect in period ${t.period}'s rosters</em>`;
 display(log.length
-  ? html`<div>${log.map((t) => html`<div class="card" style="max-width:50em;">
+  ? html`<div>${log.map((t) => html`<div class="card ${mineClass([t.team, t.from], "fhl-mine-card")}" style="max-width:50em;">
       <div><strong>${t.team}</strong> ${describeTransaction(t)} · ${new Date(t.at).toLocaleDateString()} · ${logStatus(t)}</div>
     </div>`)}</div>`
   : html`<p><em>No free-agent signings or waiver transactions recorded this season.</em></p>`);

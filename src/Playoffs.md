@@ -6,6 +6,8 @@ toc: false
 # Playoffs
 
 ```js
+import {markRow, mineClass} from "./components/myTeam.js";
+
 const playoffData = await FileAttachment("./data/playoffs.json").json();
 const _params = new URLSearchParams(window.location.search);
 const _season = _params.get("season") || playoffData.currentSeason;
@@ -109,7 +111,7 @@ if (_sd.availableRounds.length === 0) {
                       </tr>
                     </thead>
                     <tbody>
-                      <tr>
+                      <tr class=${mineClass(matchup.team1.abbr)}>
                         <td style="border: 1px solid #ddd; padding: 8px; font-weight: bold;">${matchup.team1.abbr}</td>
                         <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${team1Rankings.goals || 'N/A'}</td>
                         <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${team1Rankings.assists || 'N/A'}</td>
@@ -118,7 +120,7 @@ if (_sd.availableRounds.length === 0) {
                         <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${team1Rankings.gstat || 'N/A'}</td>
                         <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${(team1Rankings.goals || 0) + (team1Rankings.assists || 0) + (team1Rankings.toughness || 0) + (team1Rankings.dstat || 0) + (team1Rankings.gstat || 0)}</td>
                       </tr>
-                      <tr>
+                      <tr class=${mineClass(matchup.team2.abbr)}>
                         <td style="border: 1px solid #ddd; padding: 8px; font-weight: bold;">${matchup.team2.abbr}</td>
                         <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${team2Rankings.goals || 'N/A'}</td>
                         <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${team2Rankings.assists || 'N/A'}</td>
@@ -166,6 +168,7 @@ if (_sd.availableRounds.length === 0) {
                   overall: "Total"
                 },
                 format: {
+                  team: markRow,
                   goals: x => x.toLocaleString("en-US"),
                   assists: x => x.toLocaleString("en-US"),
                   toughness: x => x.toLocaleString("en-US"),

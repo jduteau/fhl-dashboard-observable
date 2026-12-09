@@ -10,6 +10,7 @@ Passwords are stored hashed and emails are never shown on the site. **Forgotten 
 
 ```js
 import {callAccount} from "./components/trades.js";
+import {defaultTeam, rememberTeam} from "./components/myTeam.js";
 
 const rosters = await FileAttachment("./data/rosters.json").json();
 const _params = new URLSearchParams(window.location.search);
@@ -18,7 +19,7 @@ const teams = rosters.data[_season].teams;
 ```
 
 ```js
-const teamSelector = Inputs.select(teams, {label: "Your team:", value: window._fhlTeam});
+const teamSelector = Inputs.select(teams, {label: "Your team:", value: window._fhlTeam ?? defaultTeam(teams)});
 const currentPw = html`<input type="password" placeholder="Current password" autocomplete="current-password">`;
 currentPw.value = window._fhlPw ?? "";
 const newPw = html`<input type="password" placeholder="New password (leave blank to keep)" autocomplete="new-password">`;
@@ -38,6 +39,7 @@ loadButton.onclick = async () => {
   loadedEmail = r.data.email;
   emailInput.value = loadedEmail;
   window._fhlTeam = team();
+  rememberTeam(team());
   window._fhlPw = currentPw.value;
   status.textContent = "Loaded. Change what you need and press Save.";
 };

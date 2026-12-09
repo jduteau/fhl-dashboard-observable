@@ -7,6 +7,7 @@ toc: false
 
 ```js
 import {playerLinksFormat} from "./components/playerLink.js";
+import {markRow} from "./components/myTeam.js";
 
 // Load the data files
 const playerInfo = await FileAttachment("./data/allplayers.json").json();
@@ -65,6 +66,7 @@ ${Inputs.table(searchPlayers, {
         return data[i].Drafted ? x : html`<span style="background-color: yellow;">${x}</span>`;
     },
     PLAYER_ID: playerLinksFormat,
+    FHL: markRow,
     Goals: x => x !== null ? x : "",
     Assists: x => x !== null ? x : "",
     Toughness: x => x !== null ? x : "",

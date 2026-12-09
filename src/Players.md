@@ -7,6 +7,7 @@ toc: false
 
 ```js
 import {playerLinksFormat} from "./components/playerLink.js";
+import {defaultTeam} from "./components/myTeam.js";
 
 // Load the data files
 const teamInfo = await FileAttachment("./data/rosters.json").json();
@@ -14,7 +15,7 @@ const _params = new URLSearchParams(window.location.search);
 const _season = _params.get("season") || teamInfo.currentSeason;
 const _sd = teamInfo.data[_season];
 
-const teamSelector = Inputs.select(_sd.teams, {label: "Select Team:"});
+const teamSelector = Inputs.select(_sd.teams, {label: "Select Team:", value: defaultTeam(_sd.teams)});
 const selectedTeam = Generators.input(teamSelector);
 
 const periodSelector = Inputs.select(_sd.availablePeriods, {label: "Select Period:", value: String(_sd.latestPeriod)}); // opens on the period in progress

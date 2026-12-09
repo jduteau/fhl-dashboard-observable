@@ -7,6 +7,7 @@ toc: false
 
 ```js
 import {playerLinks} from "./components/playerLink.js";
+import {markRow} from "./components/myTeam.js";
 
 const draftResults = await FileAttachment("./data/draftResults.json").json();
 const _params = new URLSearchParams(window.location.search);
@@ -41,6 +42,7 @@ if (_drSd.sourceSeason === null) {
       playerPosition: "Pos"
     },
     format: {
+      teamLabel: markRow,
       player: x => x ?? "—",
       playerId: (x, i, data) => playerLinks({hockeyRef: x, hockeyDb: data[i].playerHockeyDB, puckPedia: data[i].playerPuckPedia}),
       playerNHLTeam: x => x ?? "—",

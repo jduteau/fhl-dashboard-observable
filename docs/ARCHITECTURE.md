@@ -69,7 +69,11 @@ flowchart LR
   and `trades.js` (trade validation and "agreed trades" overlays).
   A season whose first roster exists before any stats counts as period 1 with nothing played yet, so a brand-new season
   builds; the loaders publish `latestPeriod` (the period in progress) and the pages use it. Static scripts and styles
-  shared by pages are in `src/js/` (`season-selector.js`, `tabs.js`) and `src/styles/`.
+  shared by pages are in `src/js/` (`season-selector.js`, `my-team.js`, `tabs.js`) and `src/styles/`.
+  "My team" (header picker, `src/js/my-team.js`) is a display preference kept in the browser's localStorage, not a
+  login: pages highlight that team via `src/components/myTeam.js` (`markRow`/`markCell` table formats, `defaultTeam`
+  for team pickers, `mineClass` for hand-built HTML; look in `src/styles/my-team.css`). A successful password action
+  sets it if none was picked. Team list and names come from `team_info.csv`/`owners.csv` at build time.
 
   **Which period is "current"?** There are two answers, because a period's roster file (`rosters_pNN.csv`) is created when the
   commissioner materializes it, before its stats (`stats_pNN.csv`) exist:

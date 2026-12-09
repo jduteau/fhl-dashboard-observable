@@ -1,0 +1,36 @@
+/*
+ * "My team" highlighting (see src/js/my-team.js and src/components/myTeam.js), loaded on every page.
+ * The tint is mixed from the theme's focus colour so it works in light and dark themes.
+ */
+:root {
+  --fhl-mine-bg: color-mix(in srgb, var(--theme-foreground-focus, #3b5fc0) 16%, transparent);
+  --fhl-mine-edge: var(--theme-foreground-focus, #3b5fc0);
+}
+
+/* A whole table row: Inputs.table rows whose team cell was formatted with markRow, and hand-built rows */
+tr:has(.fhl-mine-row) > td,
+tr.fhl-mine-row > td {
+  background: var(--fhl-mine-bg);
+}
+tr:has(.fhl-mine-row) > td:first-of-type,
+tr.fhl-mine-row > td:first-of-type {
+  box-shadow: inset 3px 0 0 var(--fhl-mine-edge);
+}
+.fhl-mine-row,
+tr.fhl-mine-row > td {
+  font-weight: 700;
+}
+
+/* A single cell (e.g. a draft pick my team holds) */
+td:has(> .fhl-mine-cell) {
+  background: var(--fhl-mine-bg);
+}
+.fhl-mine-cell {
+  font-weight: 700;
+}
+
+/* Cards (trade and transaction logs) */
+.card.fhl-mine-card {
+  box-shadow: inset 4px 0 0 var(--fhl-mine-edge);
+  background: var(--fhl-mine-bg);
+}

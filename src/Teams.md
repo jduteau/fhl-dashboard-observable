@@ -8,6 +8,7 @@ toc: false
 ```js
 import {MIN_PERIOD_COST, lineupProblems} from "./components/leagueRules.js";
 import {nextPeriodRosters, activeCounts} from "./components/nextRoster.js";
+import {markRow, markCell} from "./components/myTeam.js";
 
 // Load the data files
 const teamInfo = await FileAttachment("./data/teamInfo.json").json();
@@ -74,6 +75,7 @@ const _cashRows = _sd.teams.map((t) => {
         NextActive: `Active, period ${nextPeriod} (F/D/G)`
       },
       format: {
+        ABBR: markRow,
         CASH: x => x.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}),
         LatestSalary: x => x.toLocaleString("en-US"),
         SalaryPerPeriod: (x, i, data) => {
@@ -119,6 +121,7 @@ const _cashRows = _sd.teams.map((t) => {
         CURRENT_PICKS: `${_currentDraftYear} Draft`,
         NEXT_PICKS: `${_nextDraftYear} Draft`,
       },
+      format: {ABBR: markRow},
       width: {
         ABBR: 60,
       },
@@ -138,6 +141,7 @@ const _cashRows = _sd.teams.map((t) => {
         r2pick: "R2-4 Original Team",
         ...Object.fromEntries(_draftSd.otherRoundNumbers.map(r => [`r${r}`, `R${r} Held By`]))
       },
+      format: Object.fromEntries(["r1pick", "r1", "r2pick", ..._draftSd.otherRoundNumbers.map(r => `r${r}`)].map(c => [c, markCell])),
       layout: "auto",
       width: {
         order: 65,
@@ -163,6 +167,7 @@ const _cashRows = _sd.teams.map((t) => {
         OWNER: "Owner",
         LOCATION: "Location"
       },
+      format: {ABBR: markRow},
       sort: "ABBR",
       rows: 32,
       width: {

@@ -5,6 +5,8 @@ toc: false
 
 
 ```js
+import {isMine} from "./components/myTeam.js";
+
 // Load the data files
 const stats = await FileAttachment("./data/stats.json").json();
 const _params = new URLSearchParams(window.location.search);
@@ -80,6 +82,9 @@ const allGoalies = _sd.contractRanking.filter(s => s.Position ==="G");
 const forwards = _sd.contractRanking.filter(s => ((selectedTeam === "All") || (s.Team === selectedTeam)) && (s.Position === "F"));
 const defencemen = _sd.contractRanking.filter(s => ((selectedTeam === "All") || (s.Team === selectedTeam)) && (s.Position === "D"));
 const goalies = _sd.contractRanking.filter(s => ((selectedTeam === "All") || (s.Team === selectedTeam)) && (s.Position === "G"));
+// With "All" selected, my team's players (see the header's "My team") are drawn on top in the highlight colour
+const mine = (rows) => selectedTeam === "All" ? rows.filter((s) => isMine(s.Team)) : [];
+const mineDot = (rows) => Plot.dot(mine(rows), {x: "Salary", y: "Rating", r: 4, fill: "var(--theme-foreground-focus)", stroke: "var(--theme-foreground-focus)"});
 ```
 
 <h3>Forwards Salary vs Rating</h3>
@@ -87,7 +92,7 @@ ${resize((width) => Plot.plot({
   width,
   marks: [
     Plot.ruleY([0,50,100]),
-    Plot.dot(forwards, { x: "Salary", y: "Rating"}),
+    Plot.dot(forwards, { x: "Salary", y: "Rating"}), mineDot(forwards),
     Plot.linearRegressionY(forwards, {x: "Salary", y: "Rating", stroke: "red"}),
     Plot.linearRegressionY(allForwards, {x: "Salary", y: "Rating", stroke: "blue"}),
     Plot.tip(forwards, Plot.pointer({ x: "Salary", y: "Rating", title: (d) => d.Name }))
@@ -99,7 +104,7 @@ ${resize((width) => Plot.plot({
   width,
   marks: [
     Plot.ruleY([0,50,100]),
-    Plot.dot(defencemen, { x: "Salary", y: "Rating"}),
+    Plot.dot(defencemen, { x: "Salary", y: "Rating"}), mineDot(defencemen),
     Plot.linearRegressionY(defencemen, {x: "Salary", y: "Rating", stroke: "red"}),
     Plot.linearRegressionY(allDefencemen, {x: "Salary", y: "Rating", stroke: "blue"}),
     Plot.tip(defencemen, Plot.pointer({ x: "Salary", y: "Rating", title: (d) => d.Name }))
@@ -113,7 +118,7 @@ ${resize((width) =>
     width,
     marks: [
       Plot.ruleY([0,50,100]),
-      Plot.dot(goalies, { x: "Salary", y: "Rating"}),
+      Plot.dot(goalies, { x: "Salary", y: "Rating"}), mineDot(goalies),
       Plot.linearRegressionY(goalies, {x: "Salary", y: "Rating", stroke: "red"}),
       Plot.linearRegressionY(allGoalies, {x: "Salary", y: "Rating", stroke: "blue"}),
       Plot.tip(goalies, Plot.pointer({ x: "Salary", y: "Rating", title: (d) => d.Name })),
@@ -123,7 +128,7 @@ ${resize((width) =>
     width,
     marks: [
       Plot.ruleY([0,50,100]),
-      Plot.dot(goalies, { x: "Salary", y: "Rating"}),
+      Plot.dot(goalies, { x: "Salary", y: "Rating"}), mineDot(goalies),
       Plot.linearRegressionY(allGoalies, {x: "Salary", y: "Rating", stroke: "blue"}),
       Plot.tip(goalies, Plot.pointer({ x: "Salary", y: "Rating", title: (d) => d.Name })),
     ]

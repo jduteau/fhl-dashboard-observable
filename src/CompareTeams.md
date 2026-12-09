@@ -8,6 +8,7 @@ toc: false
 ```js
 import {playerLinksFormat} from "./components/playerLink.js";
 import {pendingTransactions, applyPendingTransactions} from "./components/transactions.js";
+import {defaultTeam, rememberTeam} from "./components/myTeam.js";
 import {callTrades, pickLabel, evaluateTrade, nextPeriodOf, agreedTrades, applyAgreedTrades} from "./components/trades.js";
 
 // Load the data files
@@ -49,7 +50,7 @@ const _team = (key) => _rsd.teams.includes(_params.get(key)) ? _params.get(key) 
 const _list = (key) => new Set((_params.get(key) ?? "").split(",").filter(Boolean));
 
 // Team 1 is the proposing team; team 2 receives the proposal.
-const team1Selector = Inputs.select(_rsd.teams, {label: "Select Team 1 (proposing):", value: _team("team1") ?? window._fhlTeam});
+const team1Selector = Inputs.select(_rsd.teams, {label: "Select Team 1 (proposing):", value: _team("team1") ?? window._fhlTeam ?? defaultTeam(_rsd.teams)});
 const selectedTeam1 = Generators.input(team1Selector);
 
 const team2Selector = Inputs.select(_rsd.teams, {label: "Select Team 2:", value: _team("team2")});
@@ -216,6 +217,7 @@ proposeButton.onclick = async () => {
   });
   if (!r.ok) { proposeStatus.textContent = `FAILED: ${r.error}`; return; }
   window._fhlTeam = selectedTeam1;
+  rememberTeam(selectedTeam1);
   proposeStatus.replaceChildren(html`Proposed for period ${r.data.period}. ${selectedTeam2}'s GM can accept or decline it on the <a href="./Trades">Trades</a> page, where you can also withdraw it.`);
 };
 display(html`<div class="card" style="max-width:50em;">

@@ -10,6 +10,7 @@ import {playerLinksFormat} from "./components/playerLink.js";
 import {pickLabel, agreedTrades, applyAgreedTrades, WORKER_URL} from "./components/trades.js";
 import {pendingTransactions, applyPendingTransactions, describeTransaction} from "./components/transactions.js";
 import {lineupProblems} from "./components/leagueRules.js";
+import {defaultTeam, rememberTeam} from "./components/myTeam.js";
 
 const teamInfo = await FileAttachment("./data/rosters.json").json();
 const movesData = await FileAttachment("./data/moves.json").json();
@@ -26,7 +27,7 @@ const currentPeriod = _sd.latestRosterPeriod;
 const nextPeriod = currentPeriod + 1;
 const isCurrentSeason = _season === teamInfo.currentSeason;
 
-const teamSelector = Inputs.select(_sd.teams, {label: "Select Team:"});
+const teamSelector = Inputs.select(_sd.teams, {label: "Select Team:", value: defaultTeam(_sd.teams)});
 const selectedTeam = view(teamSelector);
 ```
 
@@ -170,6 +171,7 @@ submit.onclick = async () => {
       body: JSON.stringify({season: _season, period: nextPeriod, team: selectedTeam, password: passwordInput.value, promote: promoteIds, demote: demoteIds})
     });
     const body = await res.json().catch(() => ({}));
+    if (res.ok) rememberTeam(selectedTeam);
     status.textContent = res.ok
       ? "Submitted! The dashboard will update in a few minutes."
       : `FAILED: ${body.error ?? res.status}`;

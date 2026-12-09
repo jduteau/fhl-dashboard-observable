@@ -12,6 +12,7 @@ and an unanswered proposal expires when the next period starts.
 
 ```js
 import {pendingTransactions, applyPendingTransactions} from "./components/transactions.js";
+import {defaultTeam, mineClass, rememberTeam} from "./components/myTeam.js";
 import {callTrades, pickLabel, evaluateTrade, nextPeriodOf, agreedTrades, applyAgreedTrades} from "./components/trades.js";
 
 const rosters = await FileAttachment("./data/rosters.json").json();
@@ -52,7 +53,7 @@ const playerText = (id) => {
 ```
 
 ```js
-const teamSelector = Inputs.select(_rsd.teams, {label: "Your team:", value: window._fhlTeam});
+const teamSelector = Inputs.select(_rsd.teams, {label: "Your team:", value: window._fhlTeam ?? defaultTeam(_rsd.teams)});
 const passwordInput = html`<input type="password" placeholder="Team password" autocomplete="off">`;
 passwordInput.value = window._fhlPw ?? "";
 passwordInput.oninput = () => { window._fhlPw = passwordInput.value; };
@@ -66,7 +67,7 @@ const logStatus = (t) => t.skipped ? html`<em style="color:#b91c1c;">Not applied
   : t.appliedAt ? html`<em>Completed (in period ${t.period}'s rosters)</em>`
   : html`<em>Agreed; takes effect in period ${t.period}'s rosters</em>`;
 const tradeLog = logTrades.length
-  ? html`<div>${logTrades.map((t) => html`<div class="card" style="max-width:50em;">
+  ? html`<div>${logTrades.map((t) => html`<div class="card ${mineClass([t.from, t.to], "fhl-mine-card")}" style="max-width:50em;">
       <div><strong>${t.from} ⇄ ${t.to}</strong> · agreed ${new Date(t.acceptedAt).toLocaleDateString()} · ${logStatus(t)}</div>
       <div>${t.to} receives: ${logAssets(t.give)}</div>
       <div>${t.from} receives: ${logAssets(t.get)}</div>
@@ -178,6 +179,7 @@ async function load(message = "") {
   status.textContent = "Loading…";
   const r = await callTrades("list", {season: _season, team, password: passwordInput.value});
   if (!r.ok) { status.textContent = `FAILED: ${r.error}`; inbox.replaceChildren(); return; }
+  rememberTeam(team);
   const {period, trades} = r.data;
   const build = (t) => tradeCard(t, team, period);
   const pendingTrades = trades.filter((t) => t.status === "PROPOSED");
