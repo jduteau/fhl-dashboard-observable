@@ -9,5 +9,18 @@
       "vladada01"
     ],
     "submittedAt": "2026-12-07T17:04:27.322Z"
+  },
+  "WPG": {
+    "promote": [
+      "crevilo01",
+      "desimni01",
+      "wrighsh01"
+    ],
+    "demote": [
+      "vanritr01",
+      "dellaty01",
+      "chinaye01"
+    ],
+    "submittedAt": "2026-12-10T11:40:53.338Z"
   }
 }
