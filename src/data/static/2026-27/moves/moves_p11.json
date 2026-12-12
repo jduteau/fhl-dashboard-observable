@@ -33,5 +33,18 @@
       "forsban01"
     ],
     "submittedAt": "2026-12-12T12:04:08.348Z"
+  },
+  "TBL": {
+    "promote": [
+      "stanllo01",
+      "garlaco01",
+      "tarasvl01"
+    ],
+    "demote": [
+      "chrisja01",
+      "dorofpa01",
+      "gaudead01"
+    ],
+    "submittedAt": "2026-12-12T14:30:09.925Z"
   }
 }
