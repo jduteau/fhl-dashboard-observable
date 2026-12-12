@@ -46,5 +46,16 @@
       "gaudead01"
     ],
     "submittedAt": "2026-12-12T14:30:09.925Z"
+  },
+  "TOR": {
+    "promote": [
+      "engluan01",
+      "mcmanbo02"
+    ],
+    "demote": [
+      "stivajo01",
+      "gawdigl01"
+    ],
+    "submittedAt": "2026-12-12T22:40:35.626Z"
   }
 }
