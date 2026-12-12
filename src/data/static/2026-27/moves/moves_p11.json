@@ -22,5 +22,16 @@
       "chinaye01"
     ],
     "submittedAt": "2026-12-10T11:40:53.338Z"
+  },
+  "WSH": {
+    "promote": [
+      "kudryki01",
+      "hussovi01"
+    ],
+    "demote": [
+      "maattol01",
+      "forsban01"
+    ],
+    "submittedAt": "2026-12-12T12:04:08.348Z"
   }
 }
