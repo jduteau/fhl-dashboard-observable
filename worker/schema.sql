@@ -9,12 +9,12 @@
 --   VOID = an asset in it was committed to another accepted trade.
 -- An existing database needs the considerations column added once:
 --   npx wrangler d1 execute fhl-trades --remote --command "ALTER TABLE trades ADD COLUMN considerations TEXT"
--- "Expired" is not stored: a PROPOSED trade whose `period` already has a roster file is shown as EXPIRED.
+-- "Expired" is not stored: a PROPOSED trade is shown as EXPIRED once the season's trade deadline has passed.
 
 CREATE TABLE IF NOT EXISTS trades (
   id           TEXT PRIMARY KEY,
   season       TEXT NOT NULL,
-  period       INTEGER NOT NULL,           -- the period whose roster the trade takes effect in
+  period       INTEGER NOT NULL,           -- when proposed: the next period then; on accept: the period it takes effect in
   from_team    TEXT NOT NULL,              -- proposer
   to_team      TEXT NOT NULL,              -- the GM who must accept
   status       TEXT NOT NULL DEFAULT 'PROPOSED'

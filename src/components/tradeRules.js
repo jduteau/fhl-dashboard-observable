@@ -10,6 +10,25 @@ export const PICK = /^[A-Z]{2,4}\d{1,2}$/; // ANA1: the team's pick in round 1
 export const SEASON = /^\d{4}-\d{2}$/; // 2026-27
 export const TRADE_ID = /^[0-9a-f-]{36}$/; // a UUID
 
+// ---- Trade deadline ----
+
+// seasons.csv `tradeDeadline` (YYYY-MM-DD, blank = none) is the last day trades can be made. It ends when a lineup-moves
+// day does: 04:30 UTC the next morning (Sunday night ET). From then on no trade can be proposed or accepted, and offers
+// still open are expired. Returns that instant as a Date, or null when the season has no deadline.
+export function tradeCutoff(deadline) {
+  if (!deadline) return null;
+  const day = new Date(`${deadline}T04:30:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline) || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== deadline)
+    throw new Error(`Invalid tradeDeadline "${deadline}" in seasons.csv (expected YYYY-MM-DD)`);
+  day.setUTCDate(day.getUTCDate() + 1);
+  return day;
+}
+
+export const tradingClosed = (deadline, now = new Date()) => {
+  const cutoff = tradeCutoff(deadline);
+  return cutoff !== null && now >= cutoff;
+};
+
 // Why a trade cannot happen right now, as a sentence, or null if it can.
 //   legs:  [{giver, receiver, players: [playerId], picks: [{season, pick}]}]: what each side sends (the first leg's
 //          giver and receiver are the two teams in the trade)

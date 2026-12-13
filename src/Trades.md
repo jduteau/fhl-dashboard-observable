@@ -8,7 +8,7 @@ toc: false
 Trades are proposed on the [Compare Teams](./CompareTeams) page. A trade only happens when **both** GMs agree:
 the proposing GM approves by proposing, and the other GM accepts here. Accepted trades take effect in the next
 period's rosters. Proposals are private: you only see the ones that involve your team (enter your password to load them),
-and an unanswered proposal expires when the next period starts.
+and a proposal stays open until it is answered or withdrawn, or the trade deadline passes.
 
 ```js
 import {pendingTransactions, applyPendingTransactions} from "./components/transactions.js";
@@ -155,7 +155,7 @@ function tradeCard(t, me, period) {
 
   const label = {PROPOSED: "", ACCEPTED: "Accepted", APPLIED: "Completed", DECLINED: "Declined", WITHDRAWN: "Withdrawn", COUNTERED: "Countered", VOID: "Void (an asset went to another trade)", EXPIRED: "Expired"}[t.status];
   return html`<div class="card" style="max-width:50em;">
-    <div><strong>${mine ? `You → ${other}` : `${other} → You`}</strong> · takes effect in period ${t.period} · proposed ${new Date(t.createdAt).toLocaleString()}${label ? html` · <em>${label}</em>` : ""}${t.counters ? " · counter-offer" : ""}</div>
+    <div><strong>${mine ? `You → ${other}` : `${other} → You`}</strong> ${t.status === "EXPIRED" ? "" : pending ? ` · would take effect in period ${t.period}` : ` · period ${t.period}`} · proposed ${new Date(t.createdAt).toLocaleString()}${label ? html` · <em>${label}</em>` : ""}${t.counters ? " · counter-offer" : ""}</div>
     <div class="grid grid-cols-2" style="margin-top:0.5rem;">
       <div><strong>You send</strong>${assetList(send)}</div>
       <div><strong>You receive</strong>${assetList(receive)}</div>
@@ -180,7 +180,7 @@ async function load(message = "") {
   const r = await callTrades("list", {season: _season, team, password: passwordInput.value});
   if (!r.ok) { status.textContent = `FAILED: ${r.error}`; inbox.replaceChildren(); return; }
   rememberTeam(team);
-  const {period, trades} = r.data;
+  const {period, trades, deadline, closed} = r.data;
   const build = (t) => tradeCard(t, team, period);
   const pendingTrades = trades.filter((t) => t.status === "PROPOSED");
   inbox.replaceChildren(
@@ -189,7 +189,7 @@ async function load(message = "") {
     section(`Accepted trades`, trades.filter((t) => t.status === "ACCEPTED" || t.status === "APPLIED"), build),
     section("Closed proposals", trades.filter((t) => !["PROPOSED", "ACCEPTED", "APPLIED"].includes(t.status)), build, false)
   );
-  status.textContent = `${message ? message + " · " : ""}${team} · trades now take effect in period ${period} · updated ${new Date().toLocaleTimeString()}`;
+  status.textContent = `${message ? message + " · " : ""}${team} · ${closed ? `the trade deadline (${deadline}) has passed` : `trades accepted now take effect in period ${period}${deadline ? ` · trade deadline ${deadline}` : ""}`} · updated ${new Date().toLocaleTimeString()}`;
 }
 
 loadButton.onclick = () => load();

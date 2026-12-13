@@ -2,6 +2,9 @@
 // The rules a trade must meet, shared by the Worker and the roster script.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { csvParse } from "../src/components/csv.js";
+import { tradingClosed, tradeCutoff } from "../src/components/tradeRules.js";
 import { TEAM, PLAYER, PICK, SEASON, TRADE_ID, tradeProblem } from "../src/components/tradeRules.js";
 
 test("identifier formats: what a team, player, pick, season and trade id look like", () => {
@@ -64,4 +67,17 @@ test("ownership is checked before sizes, and in the order given", () => {
   assert.equal(tradeProblem(legs({ players: ["b1"] }, {}), state({ ANA: 1, BOS: 1 })), "b1 is not on ANA's roster");
   // players of a side are checked before its picks
   assert.equal(tradeProblem(legs({ players: ["b1"], picks: [P("ZZZ9")] }, {}), state()), "b1 is not on ANA's roster");
+});
+
+test("the trade deadline day ends at 04:30 UTC the next morning", () => {
+  assert.equal(tradingClosed("2027-03-01", new Date("2027-03-02T04:29:59Z")), false);
+  assert.equal(tradingClosed("2027-03-01", new Date("2027-03-02T04:30:00Z")), true);
+  assert.equal(tradingClosed("", new Date()), false); // no deadline
+  assert.equal(tradingClosed(undefined, new Date()), false);
+  for (const bad of ["2027-02-29", "03/01/2027", "soon"]) assert.throws(() => tradeCutoff(bad), /tradeDeadline/);
+});
+
+test("every tradeDeadline in seasons.csv is a real date", () => {
+  const rows = csvParse(readFileSync(new URL("../src/data/static/seasons.csv", import.meta.url), "utf-8"));
+  for (const r of rows) assert.doesNotThrow(() => tradeCutoff(r.tradeDeadline));
 });

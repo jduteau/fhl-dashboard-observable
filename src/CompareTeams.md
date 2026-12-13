@@ -10,12 +10,14 @@ import {playerLinksFormat} from "./components/playerLink.js";
 import {pendingTransactions, applyPendingTransactions} from "./components/transactions.js";
 import {defaultTeam, rememberTeam} from "./components/myTeam.js";
 import {callTrades, pickLabel, evaluateTrade, nextPeriodOf, agreedTrades, applyAgreedTrades} from "./components/trades.js";
+import {tradingClosed} from "./components/tradeRules.js";
 
 // Load the data files
 const rosters = await FileAttachment("./data/rosters.json").json();
 const teamInfo = await FileAttachment("./data/teamInfo.json").json();
 const tradesData = await FileAttachment("./data/trades.json").json();
 const transactionsData = await FileAttachment("./data/transactions.json").json();
+const seasonsData = await FileAttachment("./data/seasons.json").json();
 const _params = new URLSearchParams(window.location.search);
 const _season = _params.get("season") || rosters.currentSeason;
 const _rsd = rosters.data[_season];
@@ -195,7 +197,9 @@ ${blockers.map((b) => html`<div style="color:#b91c1c;">✖ ${b}</div>`)}
 // Propose the trade above: team 1 (the proposing GM) -> team 2. The other GM then accepts/declines on the Trades page.
 const counterId = (_params.get("counter") && _params.get("team1") === selectedTeam1 && _params.get("team2") === selectedTeam2) ? _params.get("counter") : null;
 const hasAssets = team1Selections.length + team1PickSelections.length + team2Selections.length + team2PickSelections.length > 0;
+const _deadline = seasonsData.seasons.find((s) => s.season === _season)?.tradeDeadline;
 const proposeError = !isCurrentSeason ? "Trades can only be proposed for the current season."
+  : tradingClosed(_deadline) ? `The trade deadline (${_deadline}) has passed.`
   : selectedTeam1 === selectedTeam2 ? "Pick two different teams."
   : !hasAssets ? "Select at least one player or pick."
   : blockers.length ? "Fix the roster sizes above first." : "";
@@ -218,10 +222,10 @@ proposeButton.onclick = async () => {
   if (!r.ok) { proposeStatus.textContent = `FAILED: ${r.error}`; return; }
   window._fhlTeam = selectedTeam1;
   rememberTeam(selectedTeam1);
-  proposeStatus.replaceChildren(html`Proposed for period ${r.data.period}. ${selectedTeam2}'s GM can accept or decline it on the <a href="./Trades">Trades</a> page, where you can also withdraw it.`);
+  proposeStatus.replaceChildren(html`Proposed. ${selectedTeam2}'s GM can accept or decline it on the <a href="./Trades">Trades</a> page, where you can also withdraw it.`);
 };
 display(html`<div class="card" style="max-width:50em;">
-  <strong>Propose this trade</strong>: ${selectedTeam1} proposes to ${selectedTeam2}. It only happens if ${selectedTeam2}'s GM accepts, and then takes effect in the next period's rosters.
+  <strong>Propose this trade</strong>: ${selectedTeam1} proposes to ${selectedTeam2}. It only happens if ${selectedTeam2}'s GM accepts, and then takes effect in the next period's rosters. The offer stays open until answered or withdrawn${_deadline ? `, or until the trade deadline (${_deadline})` : ""}.
   ${counterId ? html`<p><em>This is a counter-offer: sending it replaces ${selectedTeam2}'s earlier proposal.</em></p>` : ""}
   ${proposeError ? html`<p><em>${proposeError}</em></p>` : ""}
   <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">${pwInput} ${noteInput} ${proposeButton}</div>

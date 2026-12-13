@@ -126,7 +126,11 @@ flowchart LR
   public owner names and locations.
 - **Trade rules enforced here:** each side must own what it gives (latest roster + draft picks, with already-agreed
   trades applied in order), both rosters must end with 20-36 players, and open proposals using an asset that has just
-  been traded become `VOID`. A proposal expires when the next period's roster file appears.
+  been traded become `VOID`. A proposal stays open across periods until it is answered or withdrawn; an accepted trade
+  takes effect in the next period at the time of acceptance.
+- **Trade deadline:** the `tradeDeadline` column of `seasons.csv` (`YYYY-MM-DD`, blank = none) is the last day trades
+  can be made. From 04:30 UTC the next morning the Worker refuses proposals and responses, and open offers read as
+  `EXPIRED`.
 - **Best-effort side effects:** emails and the Discord post run after the response is sent. If they fail, the failure
   is logged and the trade is unaffected.
 
@@ -135,7 +139,8 @@ flowchart LR
   `trades` (one row per proposal: teams, period, status, note, timestamps) and `trade_items` (the players/picks on each
   side).
 - **Status lifecycle:** `PROPOSED` -> `ACCEPTED` | `DECLINED` | `WITHDRAWN` | `COUNTERED` | `VOID`. "Expired" and
-  "Applied" are *derived* on read from whether the period's roster file exists; they are not stored.
+  "Applied" are *derived* on read (from the trade deadline, and whether the period's roster file exists); they are not
+  stored.
 - **Why a database and not the repo:** pending proposals are private (only the two GMs, and the commissioner, may see
   them) and change often. The repo is public-facing and every write is a commit that triggers a deploy.
 - **Lifecycle of data:** once a trade is accepted it is *also* written to the repo (see Record Trades), so the public
@@ -233,7 +238,7 @@ the league email, with mentions disabled. Unset means off.
    will actually have.
 6. **New period** (commissioner runs *Apply Roster Moves* with "materialize"): trades are re-validated and applied
    to `rosters_pNN.csv` and `draft_picks.csv`; unapplicable ones are skipped with a warning in the run log; then the
-   stored lineup moves are applied. Proposals still `PROPOSED` now read as `EXPIRED`.
+   stored lineup moves are applied. Proposals still `PROPOSED` stay open.
    Running it again is safe: while the new period has not started (no `stats_pNN.csv` for it yet) it rebuilds the same
    `rosters_pNN.csv` from the period before, picking up trades agreed and moves submitted since (picks it already moved
    are handed back first, so nothing is applied twice). Once the period has stats, the next run creates the following one.

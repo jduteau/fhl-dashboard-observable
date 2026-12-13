@@ -107,16 +107,18 @@ export function buildEmails(event, trade, owners, names, siteUrl = "", leagueEma
     return [{ to: gms.map((o) => o.EMAIL.trim()).join(","), toName: names, label: `${trade.from}/${trade.to}`, subject, message: `Hello ${names},\n\n${body}\n\n- FHL Dashboard` }];
   };
 
+  const openUntil = trade.deadline ? `the trade deadline (${trade.deadline})` : "the season ends";
   switch (event) {
     case "proposed":
       return mail(`FHL trade proposal: ${trade.from} to ${trade.to}`,
-        `${trade.from} has proposed a trade to ${trade.to}, taking effect in period ${trade.period}:\n\n${block}\n${note}\n` +
+        `${trade.from} has proposed a trade to ${trade.to}:\n\n${block}\n${note}\n` +
         `The trade only happens if ${trade.to} accepts. ${trade.to} can accept, decline or counter it on the Trades page:${link("Trades")}\n` +
-        `An unanswered proposal expires when period ${trade.period} starts.`);
+        `The offer stays open until it is answered or withdrawn, or until ${openUntil}. An accepted trade takes effect in the next period's rosters.`);
     case "countered":
       return mail(`FHL counter-offer: ${trade.from} to ${trade.to}`,
-        `${trade.from} has answered a proposal with a counter-offer to ${trade.to}, taking effect in period ${trade.period}. It replaces the earlier proposal:\n\n${block}\n${note}\n` +
-        `${trade.to} can accept, decline or counter it on the Trades page:${link("Trades")}`);
+        `${trade.from} has answered a proposal with a counter-offer to ${trade.to}. It replaces the earlier proposal:\n\n${block}\n${note}\n` +
+        `${trade.to} can accept, decline or counter it on the Trades page:${link("Trades")}\n` +
+        `The offer stays open until it is answered or withdrawn, or until ${openUntil}. An accepted trade takes effect in the next period's rosters.`);
     case "accepted": {
       const body =
         `The trade between ${trade.from} and ${trade.to} has been agreed by both GMs:\n\n${block}\n\n` +

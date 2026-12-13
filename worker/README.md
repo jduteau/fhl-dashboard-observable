@@ -48,7 +48,7 @@ Request shapes (`season` must be the current season; `give` = what the proposer 
 - respond: `{season, team, password, id, decision: "accept"|"decline"|"withdraw"}`
 
 Rules enforced server-side: each side must own what it gives, both rosters must end with 20-36 players, and a
-proposal expires when the next period's roster file is created. Ownership is the latest roster + `draft_picks.csv`
+proposal stays open until answered or withdrawn, or until the trade deadline (`tradeDeadline` in `seasons.csv`) passes. Ownership is the latest roster + `draft_picks.csv`
 (current and next season) **with the already-accepted trades for the period applied in order**, so a player or pick a
 team is about to receive can be traded onward in a later trade, while one it already gave away can't be offered again.
 When a trade is accepted, other open proposals in which the same team gives any of the same assets become VOID.

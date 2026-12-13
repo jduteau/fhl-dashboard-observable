@@ -1,14 +1,14 @@
 // Trade proposals: propose / list / respond. Pending proposals are stored in D1 (env.DB) and are only
 // ever returned to the two GMs involved (each request carries that GM's password).
 //
-// A trade takes effect in the NEXT period's roster (latest rosters_pNN.csv + 1). A proposal that is still
-// PROPOSED when that period's roster file appears is expired. Accepting requires only the *other* GM:
-// proposing counts as the proposer's approval.
+// A proposal stays open across periods until it is answered, or the season's trade deadline passes (then it is
+// expired; see tradeCutoff). An accepted trade takes effect in the NEXT period's roster (latest rosters_pNN.csv + 1)
+// as of when it is accepted. Accepting requires only the *other* GM: proposing counts as the proposer's approval.
 import { csvParse, ghFile, gh, HttpError } from "./lib.js";
 import { authenticate, assertAdmin } from "./accounts.js";
 import { makeMailer, sendDiscord } from "./email.js";
 import { sortTransactions } from "../src/components/transactionRules.js";
-import { tradeProblem, SEASON, TEAM, PLAYER, PICK, TRADE_ID } from "../src/components/tradeRules.js";
+import { tradeProblem, tradingClosed, SEASON, TEAM, PLAYER, PICK, TRADE_ID } from "../src/components/tradeRules.js";
 
 const MAX_ITEMS = 15; // per side
 const MAX_OPEN = 20; // open outgoing proposals per team
@@ -50,8 +50,10 @@ export async function loadContext(env, season) {
   const periods = (await res.json()).map((f) => /^rosters_p(\d+)\.csv$/.exec(f.name)?.[1]).filter(Boolean).map(Number);
   if (!periods.length) throw new HttpError(502, "No rosters found");
   const latest = Math.max(...periods);
-  const nextSeason = seasons[seasons.findIndex((s) => s.season === season) + 1]?.season;
-  return { season, nextSeason, dir, latest, period: latest + 1 };
+  const index = seasons.findIndex((s) => s.season === season);
+  const nextSeason = seasons[index + 1]?.season;
+  const deadline = seasons[index].tradeDeadline || null;
+  return { season, nextSeason, dir, latest, period: latest + 1, deadline, closed: tradingClosed(deadline) };
 }
 
 // Who owns what according to the latest roster file and the draft_picks files (current + next season), with the
@@ -157,9 +159,12 @@ function validateTrade(own, from, to, give, get) {
 
 // ---- Presentation ------------------------------------------------------------------------
 
-// "Expired" and "applied" are derived: they depend on whether the trade's period has started.
-const effectiveStatus = (t, ctx) =>
-  t.period > ctx.latest ? t.status : t.status === "PROPOSED" ? "EXPIRED" : t.status === "ACCEPTED" ? "APPLIED" : t.status;
+// "Expired" and "applied" are derived, not stored: an open offer expires with the trade deadline, and an accepted trade
+// is applied once its period's roster file exists.
+const effectiveStatus = (t, ctx) => {
+  if (t.status === "PROPOSED" && ctx.closed) return "EXPIRED";
+  return t.status === "ACCEPTED" && t.period <= ctx.latest ? "APPLIED" : t.status;
+};
 
 // give = what the proposer (from_team) sends; get = what the proposer receives.
 function sides(t, items) {
@@ -172,7 +177,8 @@ function sides(t, items) {
 
 function present(t, items, ctx) {
   return {
-    id: t.id, season: t.season, period: t.period, from: t.from_team, to: t.to_team,
+    // an open offer would take effect in the next period if accepted now; the stored period is when it was made
+    id: t.id, season: t.season, period: t.status === "PROPOSED" && !ctx.closed ? ctx.period : t.period, from: t.from_team, to: t.to_team,
     status: effectiveStatus(t, ctx), note: t.note, considerations: t.considerations ?? null, counters: t.counters,
     createdAt: t.created_at, respondedAt: t.responded_at,
     ...sides(t, items),
@@ -193,7 +199,7 @@ async function adminList(body, env, client) {
   ).bind(body.season).all();
   const byTrade = new Map();
   for (const i of items) byTrade.set(i.trade_id, [...(byTrade.get(i.trade_id) ?? []), i]);
-  return { period: ctx.period, trades: trades.map((t) => present(t, byTrade.get(t.id) ?? [], ctx)) };
+  return { period: ctx.period, deadline: ctx.deadline, closed: ctx.closed, trades: trades.map((t) => present(t, byTrade.get(t.id) ?? [], ctx)) };
 }
 
 // Commissioner check of the Discord webhook the Worker actually holds: posts one clearly labelled test message and
@@ -222,10 +228,15 @@ async function list(body, env, ctx) {
      WHERE t.season = ? AND (t.from_team = ? OR t.to_team = ?)
      ORDER BY i.kind DESC, i.pick_season, i.ref`
   ).bind(season, team, team).all();
-  return { period: ctx.period, trades: trades.map((t) => present(t, items.filter((i) => i.trade_id === t.id), ctx)) };
+  return { period: ctx.period, deadline: ctx.deadline, closed: ctx.closed, trades: trades.map((t) => present(t, items.filter((i) => i.trade_id === t.id), ctx)) };
+}
+
+function assertTradingOpen(ctx) {
+  if (ctx.closed) throw new HttpError(409, `The trade deadline (${ctx.deadline}) has passed`);
 }
 
 async function propose(body, env, ctx, owners, mail) {
+  assertTradingOpen(ctx);
   const from = body.team;
   const to = body.to;
   if (!TEAM.test(to ?? "") || to === from || !owners.some((o) => o.ABBR === to)) throw bad("Invalid trade partner");
@@ -241,15 +252,15 @@ async function propose(body, env, ctx, owners, mail) {
   if (body.counters != null) {
     if (!TRADE_ID.test(body.counters)) throw bad("Invalid counter-offer reference");
     countered = await env.DB.prepare("SELECT * FROM trades WHERE id = ?").bind(body.counters).first();
-    if (!countered || countered.to_team !== from || countered.from_team !== to || countered.status !== "PROPOSED" || countered.period !== ctx.period)
+    if (!countered || countered.to_team !== from || countered.from_team !== to || countered.status !== "PROPOSED" || countered.season !== ctx.season)
       throw bad("That proposal can't be countered");
   }
 
   const [baseOwn, accepted, open] = await Promise.all([
     loadOwnership(env, ctx),
     acceptedItems(env, ctx),
-    env.DB.prepare("SELECT COUNT(*) AS n FROM trades WHERE from_team = ? AND season = ? AND period = ? AND status = 'PROPOSED'")
-      .bind(from, ctx.season, ctx.period).first(),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM trades WHERE from_team = ? AND season = ? AND status = 'PROPOSED'")
+      .bind(from, ctx.season).first(),
   ]);
   if (open.n >= MAX_OPEN) throw new HttpError(429, "Too many open proposals; withdraw some first");
   validateTrade(effectiveOwnership(baseOwn, accepted), from, to, giveItems, getItems);
@@ -274,7 +285,7 @@ async function propose(body, env, ctx, owners, mail) {
     players: items.filter((i) => i.kind === "player").map((i) => i.ref),
     picks: items.filter((i) => i.kind === "pick").map((i) => ({ pick: i.ref, season: i.pick_season })),
   });
-  await mail(countered ? "countered" : "proposed", { id, season: ctx.season, period: ctx.period, from, to, note, considerations, give: side(giveItems), get: side(getItems) });
+  await mail(countered ? "countered" : "proposed", { id, season: ctx.season, period: ctx.period, deadline: ctx.deadline, from, to, note, considerations, give: side(giveItems), get: side(getItems) });
   return { ok: true, id, period: ctx.period };
 }
 
@@ -286,12 +297,13 @@ async function respond(body, env, ctx, mail) {
   const trade = await env.DB.prepare("SELECT * FROM trades WHERE id = ?").bind(body.id).first();
   if (!trade || (trade.from_team !== team && trade.to_team !== team)) throw new HttpError(404, "Trade not found");
   if (trade.status !== "PROPOSED") throw new HttpError(409, `This trade is already ${trade.status.toLowerCase()}`);
-  if (trade.period <= ctx.latest) throw new HttpError(409, "This proposal expired when the new period started");
+  if (trade.season !== ctx.season) throw new HttpError(409, "This proposal is from another season");
+  assertTradingOpen(ctx);
 
   const now = new Date().toISOString();
   // What the notification emails need to know about this trade (the proposer's private note only goes to the other GM).
   const mailInfo = (items) => ({
-    id: trade.id, season: trade.season, period: trade.period, from: trade.from_team, to: trade.to_team, note: trade.note, considerations: trade.considerations,
+    id: trade.id, season: trade.season, period: ctx.period, from: trade.from_team, to: trade.to_team, note: trade.note, considerations: trade.considerations,
     ...sides(trade, items),
   });
   const finish = async (status, event) => {
@@ -318,35 +330,36 @@ async function respond(body, env, ctx, mail) {
     validateTrade(own, trade.from_team, trade.to_team,
       items.filter((i) => i.giver === trade.from_team), items.filter((i) => i.giver === trade.to_team));
   } catch (e) {
-    // Ownership or roster size changed since it was proposed (e.g. a team already gave the asset away in another
-    // accepted trade), so this proposal can no longer happen as written.
-    if (e instanceof HttpError) await env.DB.prepare("UPDATE trades SET status = 'VOID', responded_at = ? WHERE id = ? AND status = 'PROPOSED'").bind(now, trade.id).run();
+    // If a team no longer owns something it was to give (traded or waived since it was proposed), this proposal can't
+    // happen as written. Other problems (roster size) can clear up in a later period, so it stays open.
+    const gone = items.some((i) => (i.kind === "player" ? own.playerOwner.get(i.ref) : own.pickOwner.get(`${i.pick_season}|${i.ref}`)) !== i.giver);
+    if (e instanceof HttpError && gone) await env.DB.prepare("UPDATE trades SET status = 'VOID', responded_at = ? WHERE id = ? AND status = 'PROPOSED'").bind(now, trade.id).run();
     throw e;
   }
 
   // Single statement so two simultaneous accepts can't both succeed when the same team gives the same asset in both.
   // (Same asset with a DIFFERENT giver is fine: that's an asset being traded onward after it was acquired.)
   const r = await env.DB.prepare(
-    `UPDATE trades SET status = 'ACCEPTED', responded_at = ?
+    `UPDATE trades SET status = 'ACCEPTED', responded_at = ?, period = ?
      WHERE id = ? AND status = 'PROPOSED' AND NOT EXISTS (
        SELECT 1 FROM trade_items a
        JOIN trade_items b ON b.kind = a.kind AND b.ref = a.ref AND b.pick_season = a.pick_season
                          AND b.giver = a.giver AND b.trade_id <> a.trade_id
-       JOIN trades t ON t.id = b.trade_id AND ${sqlTrue} AND t.period = trades.period
+       JOIN trades t ON t.id = b.trade_id AND ${sqlTrue} AND t.season = trades.season AND t.period = ?
        WHERE a.trade_id = trades.id)`
-  ).bind(now, trade.id).run();
+  ).bind(now, ctx.period, trade.id, ctx.period).run();
   if (!r.meta.changes) throw new HttpError(409, "This trade conflicts with one that was just accepted");
 
   // Other open proposals in which the same team gives any of these assets can't happen any more.
   await env.DB.prepare(
     `UPDATE trades SET status = 'VOID', responded_at = ?
-     WHERE status = 'PROPOSED' AND season = ? AND period = ? AND id <> ? AND EXISTS (
+     WHERE status = 'PROPOSED' AND season = ? AND id <> ? AND EXISTS (
        SELECT 1 FROM trade_items a JOIN trade_items b
          ON b.kind = a.kind AND b.ref = a.ref AND b.pick_season = a.pick_season AND b.giver = a.giver AND b.trade_id = ?
        WHERE a.trade_id = trades.id)`
-  ).bind(now, trade.season, trade.period, trade.id, trade.id).run();
+  ).bind(now, trade.season, trade.id, trade.id).run();
 
-  const { published } = await publishAccepted(env, trade.season, trade.period);
+  const { published } = await publishAccepted(env, trade.season, ctx.period);
   await mail("accepted", mailInfo(items));
   return { ok: true, status: "ACCEPTED", published };
 }

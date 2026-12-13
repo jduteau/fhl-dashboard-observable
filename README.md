@@ -85,9 +85,11 @@ The full story, with diagrams and a table of secrets, is in [docs/ARCHITECTURE.m
   - Toughness = `pim + hits`
 - **Positions:** NHL positions are mapped to F, D or G. Ages use a September 15 cutoff (`ageCutoff` in `seasons.csv`).
 - **Lineups and trades:** a lineup is exactly 20 active players (6-7 D, 2 G); a roster is 20-36 players. A trade takes
-  effect in the **next** period's roster, and only if both GMs agree.
+  effect in the **next** period's roster, and only if both GMs agree. Offers stay open until answered or withdrawn, or until the trade deadline.
 
 ## Common tasks
+
+- **Set the trade deadline:** put the last day trades can be made (`YYYY-MM-DD`) in the season's `tradeDeadline` column in `src/data/static/seasons.csv` (blank = none). It takes effect at 04:30 UTC the next morning; no Worker redeploy needed.
 
 | Task | How |
 | --- | --- |

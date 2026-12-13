@@ -287,16 +287,64 @@ test("counter-offers replace the original", async () => {
   assert.equal(byId[t2].counters, t1);
 });
 
-test("proposals expire when the next period's roster exists", async () => {
+const startPeriod = (n) => { files[`src/data/static/2026-27/rosters/rosters_p${String(n).padStart(2, "0")}.csv`] = files["src/data/static/2026-27/rosters/rosters_p07.csv"]; };
+const setDeadline = (date) => { files["src/data/static/seasons.csv"] = `season,label,current,tradeDeadline\n2026-27,2026-27,true,${date}\n2027-28,2027-28,false,\n`; };
+
+test("an open proposal survives new periods and takes effect in the period after it is accepted", async () => {
+  enableEmail();
   const { id } = ok(await propose(A, oneForOne));
   const accepted = ok(await propose(A, { to: "CAR", give: { players: ["ana05"] }, get: { players: ["car05"] } })).id;
   ok(await respond(C, accepted, "accept"));
-  files["src/data/static/2026-27/rosters/rosters_p08.csv"] = files["src/data/static/2026-27/rosters/rosters_p07.csv"];
+  startPeriod(8);
+  startPeriod(9);
   const l = ok(await list(A));
-  assert.equal(l.period, 9);
+  assert.equal(l.period, 10);
+  const byId = Object.fromEntries(l.trades.map((t) => [t.id, [t.status, t.period]]));
+  assert.deepEqual(byId, { [id]: ["PROPOSED", 10], [accepted]: ["APPLIED", 8] });
+  emails.length = 0;
+  ok(await respond(B, id, "accept"));
+  assert.equal(dispatches.at(-1).client_payload.period, 10);
+  assert.deepEqual(dispatches.at(-1).client_payload.trades.map((t) => t.id), [id]);
+  assert.equal(ok(await list(A)).trades.find((t) => t.id === id).period, 10);
+  assert.match(emails[0].template_params.message, /period 10/);
+});
+
+test("an older offer is voided by a later period's trade of the same asset, and can be countered", async () => {
+  const stale = ok(await propose(A, oneForOne)).id;
+  const toCounter = ok(await propose(A, { to: "CAR", give: { players: ["ana05"] }, get: { players: ["car05"] } })).id;
+  startPeriod(8);
+  ok(await propose(C, { to: "ANA", give: { players: ["car05"] }, get: { players: ["ana06"] }, counters: toCounter }));
+  const other = ok(await propose(A, { to: "CAR", give: { players: ["ana01"] }, get: { players: ["car01"] } })).id;
+  ok(await respond(C, other, "accept"));
+  assert.equal(ok(await list(B)).trades.find((t) => t.id === stale).status, "VOID");
+});
+
+test("an offer blocked only by roster size stays open; one whose asset is gone is voided", async () => {
+  const { id } = ok(await propose(A, { to: "BOS", give: { players: ["ana01"] }, get: {} })); // ANA 21 -> 20
+  files["src/data/static/2026-27/rosters/rosters_p08.csv"] = rosterCsv({ ANA: 20, BOS: 20, CAR: 20 });
+  assert.equal((await respond(B, id, "accept")).status, 400);
+  assert.equal(ok(await list(A)).trades[0].status, "PROPOSED");
+  files["src/data/static/2026-27/rosters/rosters_p08.csv"] = rosterCsv({ ANA: 0, BOS: 20, CAR: 20 });
+  assert.equal((await respond(B, id, "accept")).status, 400);
+  assert.equal(ok(await list(A)).trades[0].status, "VOID");
+});
+
+test("after the trade deadline open offers expire and nothing can be proposed or accepted", async () => {
+  setDeadline("2999-03-01");
+  const { id } = ok(await propose(A, oneForOne));
+  const accepted = ok(await propose(A, { to: "CAR", give: { players: ["ana05"] }, get: { players: ["car05"] } })).id;
+  ok(await respond(C, accepted, "accept"));
+  assert.equal(ok(await list(A)).closed, false);
+  setDeadline("2000-03-01");
+  const l = ok(await list(A));
+  assert.deepEqual([l.closed, l.deadline], [true, "2000-03-01"]);
   const byId = Object.fromEntries(l.trades.map((t) => [t.id, t.status]));
-  assert.deepEqual(byId, { [id]: "EXPIRED", [accepted]: "APPLIED" });
-  assert.equal((await respond(B, id, "accept")).status, 409);
+  assert.deepEqual(byId, { [id]: "EXPIRED", [accepted]: "ACCEPTED" });
+  for (const r of [await respond(B, id, "accept"), await respond(A, id, "withdraw"), await propose(A, oneForOne)]) {
+    assert.equal(r.status, 409);
+    assert.match(r.body.error, /deadline/);
+  }
+  assert.deepEqual(ok(await post("/trades/republish", C)), { ok: true, count: 1 }); // agreed trades can still be recorded
 });
 
 test("rejects non-current seasons and malformed requests", async () => {
@@ -329,7 +377,7 @@ test("emails: a proposal goes to both GMs in one email, with names, note and lin
   assert.equal(e.template_params.to_name, "A and B");
   assert.equal(e.template_params.subject, "FHL trade proposal: ANA to BOS");
   const m = e.template_params.message;
-  for (const text of ["Anna One", "WPG2 (2026-27)", "Bo Sone", 'Note from ANA: "fair deal?"', "https://site.example/dash/Trades", "period 8"]) assert.ok(m.includes(text), text);
+  for (const text of ["Anna One", "WPG2 (2026-27)", "Bo Sone", 'Note from ANA: "fair deal?"', "https://site.example/dash/Trades", "until the season ends", "next period's rosters"]) assert.ok(m.includes(text), text);
   assert.ok(!m.includes("ana01") && !m.includes("pwA") && !m.includes("pwB") && !m.includes("a@x.com") && !m.includes("priv_x"));
 });
 
