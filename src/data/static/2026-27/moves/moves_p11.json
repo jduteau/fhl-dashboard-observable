@@ -118,5 +118,16 @@
       "mateyde01"
     ],
     "submittedAt": "2026-12-13T18:57:20.388Z"
+  },
+  "CGY": {
+    "promote": [
+      "balinuv01",
+      "schmani01"
+    ],
+    "demote": [
+      "pescebr01",
+      "kucheni01"
+    ],
+    "submittedAt": "2026-12-13T20:53:04.673Z"
   }
 }
