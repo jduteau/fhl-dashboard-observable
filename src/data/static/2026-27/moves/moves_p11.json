@@ -129,5 +129,17 @@
       "kucheni01"
     ],
     "submittedAt": "2026-12-13T20:53:04.673Z"
+  },
+  "OTT": {
+    "promote": [
+      "bainsar01",
+      "cootebr01",
+      "desmica01"
+    ],
+    "demote": [
+      "schwico01",
+      "samsoil01"
+    ],
+    "submittedAt": "2026-12-13T21:57:20.746Z"
   }
 }
