@@ -9,5 +9,73 @@
       "vladada01"
     ],
     "submittedAt": "2026-12-07T17:04:27.322Z"
+  },
+  "WPG": {
+    "promote": [
+      "crevilo01",
+      "desimni01",
+      "wrighsh01"
+    ],
+    "demote": [
+      "vanritr01",
+      "dellaty01",
+      "chinaye01"
+    ],
+    "submittedAt": "2026-12-10T11:40:53.338Z"
+  },
+  "WSH": {
+    "promote": [
+      "kudryki01",
+      "hussovi01"
+    ],
+    "demote": [
+      "maattol01",
+      "forsban01"
+    ],
+    "submittedAt": "2026-12-12T12:04:08.348Z"
+  },
+  "TBL": {
+    "promote": [
+      "stanllo01",
+      "garlaco01",
+      "tarasvl01"
+    ],
+    "demote": [
+      "chrisja01",
+      "dorofpa01",
+      "gaudead01"
+    ],
+    "submittedAt": "2026-12-12T14:30:09.925Z"
+  },
+  "TOR": {
+    "promote": [
+      "engluan01",
+      "mcmanbo02"
+    ],
+    "demote": [
+      "stivajo01",
+      "gawdigl01"
+    ],
+    "submittedAt": "2026-12-12T22:40:35.626Z"
+  },
+  "UTA": {
+    "promote": [
+      "petteel02"
+    ],
+    "demote": [
+      "coleia01"
+    ],
+    "submittedAt": "2026-12-13T00:02:15.794Z"
+  },
+  "DAL": {
+    "promote": [
+      "karlsli01",
+      "schaere01"
+    ],
+    "demote": [
+      "washeti01",
+      "oreilsa01"
+    ],
+    "submittedAt": "2026-12-13T00:05:52.005Z"
   }
 }
