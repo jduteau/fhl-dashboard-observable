@@ -92,5 +92,16 @@
       "marjavi01"
     ],
     "submittedAt": "2026-12-13T02:17:22.038Z"
+  },
+  "NYR": {
+    "promote": [
+      "zegratr01",
+      "martopo01"
+    ],
+    "demote": [
+      "rinzesa01",
+      "berggjo02"
+    ],
+    "submittedAt": "2026-12-13T08:28:02.478Z"
   }
 }
