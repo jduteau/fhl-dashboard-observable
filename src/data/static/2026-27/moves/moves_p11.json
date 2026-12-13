@@ -141,5 +141,16 @@
       "samsoil01"
     ],
     "submittedAt": "2026-12-13T21:57:20.746Z"
+  },
+  "DET": {
+    "promote": [
+      "robiner01",
+      "firkuja01"
+    ],
+    "demote": [
+      "kotkaje01",
+      "terrytr01"
+    ],
+    "submittedAt": "2026-12-13T23:48:09.341Z"
   }
 }
