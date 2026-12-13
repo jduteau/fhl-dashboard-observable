@@ -1,6 +1,7 @@
 // Run with: node --test test/trades-component.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import {deadlineNotice} from "../src/components/trades.js";
 import { applyAgreedTrades, agreedTrades, nextPeriodOf, evaluateTrade } from "../src/components/trades.js";
 const row = (id, Position = "F", Reserve = "", Salary = 1) => ({ PLAYER_ID: id, Position, Reserve, Salary });
 const base = { ANA: [row("a1", "D", "", 5), row("a2", "F", "R", 3)], BOS: [row("b1", "G", "", 2)], CAR: [row("c1", "F", "", 4)] };
@@ -45,4 +46,12 @@ test("evaluateTrade: the budget runs over the periods left in the season (25 in 
   const run = (tisd) => evaluateTrade({ tisd, team1: team("ANA"), team2: team("BOS"), roster1: [{}], roster2: [{}], out1: [], out2: [] });
   assert.equal(run({ lastPeriodNum: 5 }).budget1, 500 - 20 * (25 - 5)); // 100
   assert.equal(run({ lastPeriodNum: 24 }).budget1, 500 - 20 * (25 - 24)); // one period left
+});
+
+test("the deadline notice names the day and the closing time, then says it has passed", () => {
+  const opts = {locale: "en-US", timeZone: "America/Toronto"};
+  assert.equal(deadlineNotice("", opts), null);
+  const open = deadlineNotice("2027-03-06", {...opts, now: new Date("2027-03-07T04:29:00Z")});
+  assert.match(open, /Saturday, March 6, 2027\. Trading closes Mar 6.*11:30\sPM EST/);
+  assert.match(deadlineNotice("2027-03-06", {...opts, now: new Date("2027-03-07T04:30:00Z")}), /March 6, 2027\) has passed/);
 });

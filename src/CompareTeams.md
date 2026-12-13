@@ -9,7 +9,7 @@ toc: false
 import {playerLinksFormat} from "./components/playerLink.js";
 import {pendingTransactions, applyPendingTransactions} from "./components/transactions.js";
 import {defaultTeam, rememberTeam} from "./components/myTeam.js";
-import {callTrades, pickLabel, evaluateTrade, nextPeriodOf, agreedTrades, applyAgreedTrades} from "./components/trades.js";
+import {callTrades, pickLabel, evaluateTrade, nextPeriodOf, agreedTrades, applyAgreedTrades, deadlineNotice} from "./components/trades.js";
 import {tradingClosed} from "./components/tradeRules.js";
 
 // Load the data files
@@ -24,6 +24,9 @@ const _rsd = rosters.data[_season];
 const _tisd = teamInfo.data[_season];
 
 const isCurrentSeason = _season === rosters.currentSeason;
+const _deadline = seasonsData.seasons.find((s) => s.season === _season)?.tradeDeadline;
+const _notice = isCurrentSeason ? deadlineNotice(_deadline) : null;
+if (_notice) display(html`<p><strong>${_notice}</strong></p>`);
 
 // Trades both GMs already agreed to (they take effect in the next period's rosters) are applied here, so players and
 // picks a team is about to receive can be traded again, and ones it is about to send away can't be offered twice.
@@ -197,7 +200,6 @@ ${blockers.map((b) => html`<div style="color:#b91c1c;">✖ ${b}</div>`)}
 // Propose the trade above: team 1 (the proposing GM) -> team 2. The other GM then accepts/declines on the Trades page.
 const counterId = (_params.get("counter") && _params.get("team1") === selectedTeam1 && _params.get("team2") === selectedTeam2) ? _params.get("counter") : null;
 const hasAssets = team1Selections.length + team1PickSelections.length + team2Selections.length + team2PickSelections.length > 0;
-const _deadline = seasonsData.seasons.find((s) => s.season === _season)?.tradeDeadline;
 const proposeError = !isCurrentSeason ? "Trades can only be proposed for the current season."
   : tradingClosed(_deadline) ? `The trade deadline (${_deadline}) has passed.`
   : selectedTeam1 === selectedTeam2 ? "Pick two different teams."

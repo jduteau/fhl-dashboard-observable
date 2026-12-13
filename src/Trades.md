@@ -13,17 +13,20 @@ and a proposal stays open until it is answered or withdrawn, or the trade deadli
 ```js
 import {pendingTransactions, applyPendingTransactions} from "./components/transactions.js";
 import {defaultTeam, mineClass, rememberTeam} from "./components/myTeam.js";
-import {callTrades, pickLabel, evaluateTrade, nextPeriodOf, agreedTrades, applyAgreedTrades} from "./components/trades.js";
+import {callTrades, pickLabel, evaluateTrade, nextPeriodOf, agreedTrades, applyAgreedTrades, deadlineNotice} from "./components/trades.js";
 
 const rosters = await FileAttachment("./data/rosters.json").json();
 const teamInfo = await FileAttachment("./data/teamInfo.json").json();
 const tradesData = await FileAttachment("./data/trades.json").json();
 const transactionsData = await FileAttachment("./data/transactions.json").json();
+const seasonsData = await FileAttachment("./data/seasons.json").json();
 const _params = new URLSearchParams(window.location.search);
 const _season = _params.get("season") || rosters.currentSeason;
 const _rsd = rosters.data[_season];
 const _tisd = teamInfo.data[_season];
 const isCurrentSeason = _season === rosters.currentSeason;
+const _notice = isCurrentSeason ? deadlineNotice(seasonsData.seasons.find((s) => s.season === _season)?.tradeDeadline) : null;
+if (_notice) display(html`<p><strong>${_notice}</strong></p>`);
 const logTrades = tradesData.data[_season] ?? []; // accepted trades recorded in the repo (public)
 const loggedIds = new Set(logTrades.map((t) => t.id));
 

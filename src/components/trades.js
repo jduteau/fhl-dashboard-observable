@@ -1,6 +1,7 @@
 // Shared by the Compare Teams (propose), Trades (inbox) and My Account pages.
 
 import {MIN_ROSTER, MAX_ROSTER, POSITION_ORDER, projectedBudget} from "./leagueRules.js";
+import {tradeCutoff} from "./tradeRules.js";
 
 export {MIN_ROSTER, MAX_ROSTER};
 
@@ -90,4 +91,16 @@ export function applyAgreedTrades({abbrs, rosterOf, picksOf, trades}) {
   }
   for (const rows of roster.values()) rows.sort((a, b) => (POSITION_ORDER[a.Position] ?? 9) - (POSITION_ORDER[b.Position] ?? 9) || (a.Reserve === "R") - (b.Reserve === "R"));
   return {roster, picks, salaryDelta};
+}
+
+// The line about the trade deadline at the top of the Trades and Compare Teams pages, or null if the season has none.
+// The deadline day is shown as written; the closing instant in the viewer's own time zone. `locale` and `timeZone` are
+// for tests.
+export function deadlineNotice(deadline, {now = new Date(), locale, timeZone} = {}) {
+  const cutoff = tradeCutoff(deadline);
+  if (!cutoff) return null;
+  const day = new Date(`${deadline}T12:00:00Z`).toLocaleDateString(locale, {timeZone: "UTC", weekday: "long", year: "numeric", month: "long", day: "numeric"});
+  if (now >= cutoff) return `The trade deadline (${day}) has passed: no more trades can be proposed or accepted.`;
+  const closes = cutoff.toLocaleString(locale, {timeZone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"});
+  return `Trade deadline: ${day}. Trading closes ${closes}.`;
 }
