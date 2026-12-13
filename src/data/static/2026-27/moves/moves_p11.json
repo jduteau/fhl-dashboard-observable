@@ -66,5 +66,16 @@
       "coleia01"
     ],
     "submittedAt": "2026-12-13T00:02:15.794Z"
+  },
+  "DAL": {
+    "promote": [
+      "karlsli01",
+      "schaere01"
+    ],
+    "demote": [
+      "washeti01",
+      "oreilsa01"
+    ],
+    "submittedAt": "2026-12-13T00:05:52.005Z"
   }
 }
