@@ -57,5 +57,14 @@
       "gawdigl01"
     ],
     "submittedAt": "2026-12-12T22:40:35.626Z"
+  },
+  "UTA": {
+    "promote": [
+      "petteel02"
+    ],
+    "demote": [
+      "coleia01"
+    ],
+    "submittedAt": "2026-12-13T00:02:15.794Z"
   }
 }
