@@ -14,14 +14,16 @@
     "promote": [
       "crevilo01",
       "desimni01",
-      "wrighsh01"
+      "wrighsh01",
+      "kozakty01"
     ],
     "demote": [
       "vanritr01",
+      "lizotbl01",
       "dellaty01",
       "chinaye01"
     ],
-    "submittedAt": "2026-12-10T11:40:53.338Z"
+    "submittedAt": "2026-12-13T17:10:19.956Z"
   },
   "WSH": {
     "promote": [
