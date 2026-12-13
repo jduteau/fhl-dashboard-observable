@@ -77,5 +77,20 @@
       "oreilsa01"
     ],
     "submittedAt": "2026-12-13T00:05:52.005Z"
+  },
+  "CHI": {
+    "promote": [
+      "chychja01",
+      "mackina01",
+      "svechfe01",
+      "lheurza01"
+    ],
+    "demote": [
+      "levshar01",
+      "lavoira01",
+      "poitrma01",
+      "marjavi01"
+    ],
+    "submittedAt": "2026-12-13T02:17:22.038Z"
   }
 }
