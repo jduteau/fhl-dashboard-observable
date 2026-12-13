@@ -39,15 +39,19 @@
   "TBL": {
     "promote": [
       "stanllo01",
+      "quillja01",
       "garlaco01",
-      "tarasvl01"
+      "tarasvl01",
+      "wahlban01"
     ],
     "demote": [
       "chrisja01",
+      "druryja01",
       "dorofpa01",
-      "gaudead01"
+      "gaudead01",
+      "carrisa01"
     ],
-    "submittedAt": "2026-12-12T14:30:09.925Z"
+    "submittedAt": "2026-12-13T17:23:49.588Z"
   },
   "TOR": {
     "promote": [
