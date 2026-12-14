@@ -182,5 +182,14 @@
       "ritchca01"
     ],
     "submittedAt": "2026-12-14T02:11:55.572Z"
+  },
+  "VEG": {
+    "promote": [
+      "kyroujo01"
+    ],
+    "demote": [
+      "steelsa01"
+    ],
+    "submittedAt": "2026-12-14T02:24:58.662Z"
   }
 }
