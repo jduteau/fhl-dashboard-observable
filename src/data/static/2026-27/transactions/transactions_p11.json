@@ -1,0 +1,14 @@
+{
+  "transactions": [
+    {
+      "id": "80def4e3-50b7-0b68-7011-af785c9d5b68",
+      "type": "sign",
+      "team": "OTT",
+      "player": "sogaama01",
+      "salary": 1,
+      "contract": "C-27",
+      "at": "2026-12-13T15:50:22.829Z",
+      "appliedAt": "2026-12-14T04:46:05.341Z"
+    }
+  ]
+}

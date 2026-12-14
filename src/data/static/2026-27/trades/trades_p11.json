@@ -1,0 +1,28 @@
+{
+  "trades": [
+    {
+      "id": "da831f5e-5c80-49ac-b1fa-67c4e4102396",
+      "from": "CAR",
+      "to": "OTT",
+      "give": {
+        "players": [
+          "desmica01"
+        ],
+        "picks": [
+          {
+            "pick": "CAR2",
+            "season": "2026-27"
+          }
+        ]
+      },
+      "get": {
+        "players": [
+          "vlasial01"
+        ],
+        "picks": []
+      },
+      "acceptedAt": "2026-12-13T20:16:59.983Z",
+      "appliedAt": "2026-12-14T04:46:05.344Z"
+    }
+  ]
+}
