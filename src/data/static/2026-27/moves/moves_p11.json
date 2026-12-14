@@ -152,5 +152,18 @@
       "terrytr01"
     ],
     "submittedAt": "2026-12-13T23:48:09.341Z"
+  },
+  "PIT": {
+    "promote": [
+      "lundkni01",
+      "foersty01",
+      "mcbaija03"
+    ],
+    "demote": [
+      "fabbrda01",
+      "tkachma01",
+      "demidiv01"
+    ],
+    "submittedAt": "2026-12-14T00:15:55.537Z"
   }
 }
