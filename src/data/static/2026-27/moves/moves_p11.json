@@ -165,5 +165,15 @@
       "demidiv01"
     ],
     "submittedAt": "2026-12-14T00:15:55.537Z"
+  },
+  "CAR": {
+    "promote": [
+      "brunefr01"
+    ],
+    "demote": [
+      "emberty01",
+      "vorondi01"
+    ],
+    "submittedAt": "2026-12-14T00:24:55.613Z"
   }
 }
