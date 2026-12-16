@@ -153,3 +153,19 @@ test("asking for a period other than the one that can be materialized is refused
     assert.equal(L.materialize(SEASON, "3").status, 0);
   } finally { rmSync(L.dir, { recursive: true, force: true }); }
 });
+
+test("a trade that leaves a team short counts for lineup submissions, but is skipped by materialize", () => {
+  const L = league();
+  try {
+    // BOS has 20: sending a player for nothing leaves 19 (a forced trade, waiting for a signing)
+    L.w("trades/trades_p03.json", { trades: [trade(T1.id, T1.acceptedAt, [], [], ["BOS-f2"], [])] });
+    const MOVES = JSON.stringify({ season: SEASON, period: 3, team: "ANA", promote: [], demote: ["BOS-f2"] });
+    const stored = spawnSync("node", [script], { cwd: L.dir, encoding: "utf-8", env: { ...process.env, MOVES, GITHUB_OUTPUT: "" } });
+    assert.equal(stored.status, 0, stored.stderr + stored.stdout);
+    assert.deepEqual(JSON.parse(L.read("moves/moves_p03.json")).ANA.demote, ["BOS-f2"]);
+    const r = L.materialize();
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    assert.equal(teamOf(L.read("rosters/rosters_p03.csv"), "BOS-f2"), "BOS");
+    assert.match(JSON.parse(L.read("trades/trades_p03.json")).trades[0].skipped, /BOS would have 19/);
+  } finally { rmSync(L.dir, { recursive: true, force: true }); }
+});

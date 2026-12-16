@@ -140,8 +140,9 @@ function parseSide(side, label) {
 }
 
 // Throws unless `from` really owns `give`, `to` really owns `get` (per `own`, the ownership after already-accepted
-// trades), and both rosters stay within MIN_ROSTER..MAX_ROSTER players.
-function validateTrade(own, from, to, give, get) {
+// trades), and both rosters stay within MIN_ROSTER..MAX_ROSTER players. `force` (the GM chose to go ahead anyway, expecting
+// waivers or signings to fix the sizes before the period starts) skips the size check and nothing else.
+function validateTrade(own, from, to, give, get, force) {
   const justSigned = [...give, ...get].find((it) => it.kind === "player" && own.signed?.has(it.ref));
   if (justSigned) throw bad(`${justSigned.ref} was signed as a free agent this period and cannot be traded until the next period`);
   const leg = (giver, receiver, items) => ({
@@ -153,7 +154,7 @@ function validateTrade(own, from, to, give, get) {
     playerOwner: (id) => own.playerOwner.get(id),
     pickOwner: (season, pick) => own.pickOwner.get(`${season}|${pick}`),
     size: (team) => own.sizes.get(team) ?? 0,
-  });
+  }, { rosterSize: !force });
   if (problem) throw bad(problem);
 }
 
@@ -263,7 +264,7 @@ async function propose(body, env, ctx, owners, mail) {
       .bind(from, ctx.season).first(),
   ]);
   if (open.n >= MAX_OPEN) throw new HttpError(429, "Too many open proposals; withdraw some first");
-  validateTrade(effectiveOwnership(baseOwn, accepted), from, to, giveItems, getItems);
+  validateTrade(effectiveOwnership(baseOwn, accepted), from, to, giveItems, getItems, body.force === true);
 
   const now = new Date().toISOString();
   if (countered) {
@@ -328,7 +329,7 @@ async function respond(body, env, ctx, mail) {
   const own = effectiveOwnership(baseOwn, accepted);
   try {
     validateTrade(own, trade.from_team, trade.to_team,
-      items.filter((i) => i.giver === trade.from_team), items.filter((i) => i.giver === trade.to_team));
+      items.filter((i) => i.giver === trade.from_team), items.filter((i) => i.giver === trade.to_team), body.force === true);
   } catch (e) {
     // If a team no longer owns something it was to give (traded or waived since it was proposed), this proposal can't
     // happen as written. Other problems (roster size) can clear up in a later period, so it stays open.

@@ -84,7 +84,7 @@ The full story, with diagrams and a table of secrets, is in [docs/ARCHITECTURE.m
   - G-Stat = `2*wins + ties + 2*shutouts + 0.15*shots_against - goals_against`
   - Toughness = `pim + hits`
 - **Positions:** NHL positions are mapped to F, D or G. Ages use a September 15 cutoff (`ageCutoff` in `seasons.csv`).
-- **Lineups and trades:** a lineup is exactly 20 active players (6-7 D, 2 G); a roster is 20-36 players. A trade takes
+- **Lineups and trades:** a lineup is exactly 20 active players (6-7 D, 2 G); a roster is 20-36 players (a GM can force a trade through that breaks this; it is only applied if waivers, signings or another trade fix it before the period starts). A trade takes
   effect in the **next** period's roster, and only if both GMs agree. Offers stay open until answered or withdrawn, or until the trade deadline.
 
 ## Common tasks

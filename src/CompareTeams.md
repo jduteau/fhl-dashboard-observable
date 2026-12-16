@@ -169,8 +169,8 @@ const tradeAssets = (players, picks) => [...players.map((player) => player.Name)
 const team1Trades = tradeAssets(team1Selections, team1PickSelections);
 const team2Trades = tradeAssets(team2Selections, team2PickSelections);
 
-const {budget1: team1NewBudget, budget2: team2NewBudget, size1: team1NewSize, size2: team2NewSize, warnings, blockers} = evaluateTrade({
-  tisd: _tisd, team1: _effTeam(team1), team2: _effTeam(team2), roster1: team1Roster, roster2: team2Roster, out1: team1Selections, out2: team2Selections
+const {budget1: team1NewBudget, budget2: team2NewBudget, size1: team1NewSize, size2: team2NewSize, warnings, sizeWarnings} = evaluateTrade({
+  tisd: _tisd, period: _nextPeriod, team1: _effTeam(team1), team2: _effTeam(team2), roster1: team1Roster, roster2: team2Roster, out1: team1Selections, out2: team2Selections
 });
 ```
 
@@ -194,7 +194,7 @@ New ${selectedTeam1} Budget: ${team1NewBudget.toFixed(2)}   Players: ${team1NewS
 New ${selectedTeam2} Budget: ${team2NewBudget.toFixed(2)}   Players: ${team2NewSize}
 </pre>
 ${warnings.map((w) => html`<div style="color:#b45309;">⚠ ${w}</div>`)}
-${blockers.map((b) => html`<div style="color:#b91c1c;">✖ ${b}</div>`)}
+${sizeWarnings.map((w) => html`<div style="color:#b45309;">⚠ ${w}</div>`)}
 
 ```js
 // Propose the trade above: team 1 (the proposing GM) -> team 2. The other GM then accepts/declines on the Trades page.
@@ -203,8 +203,9 @@ const hasAssets = team1Selections.length + team1PickSelections.length + team2Sel
 const proposeError = !isCurrentSeason ? "Trades can only be proposed for the current season."
   : tradingClosed(_deadline) ? `The trade deadline (${_deadline}) has passed.`
   : selectedTeam1 === selectedTeam2 ? "Pick two different teams."
-  : !hasAssets ? "Select at least one player or pick."
-  : blockers.length ? "Fix the roster sizes above first." : "";
+  : !hasAssets ? "Select at least one player or pick." : "";
+// Roster sizes don't stop a proposal: the GM can force it through, expecting waivers or signings before the period starts.
+const force = sizeWarnings.length > 0;
 
 const pwInput = html`<input type="password" placeholder="${selectedTeam1} password" autocomplete="off">`;
 pwInput.value = window._fhlPw ?? "";
@@ -212,14 +213,15 @@ pwInput.oninput = () => { window._fhlPw = pwInput.value; };
 const noteInput = html`<input type="text" maxlength="500" placeholder="Note to ${selectedTeam2} (optional)" style="width:20em;">`;
 const considerationsInput = html`<input type="text" maxlength="500" placeholder="Future considerations (public, optional)" style="width:26em;">`;
 const proposeStatus = html`<div></div>`;
-const proposeButton = html`<button ${proposeError ? "disabled" : ""}>${counterId ? "Send counter-offer" : "Propose this trade"}</button>`;
+const proposeButton = html`<button ${proposeError ? "disabled" : ""}>${counterId ? (force ? "Send counter-offer anyway" : "Send counter-offer") : (force ? "Propose anyway" : "Propose this trade")}</button>`;
 proposeButton.onclick = async () => {
   proposeStatus.textContent = "Submitting…";
   const side = (players, picks) => ({players: players.map((p) => p.PLAYER_ID), picks: picks.map((p) => ({pick: p.PICK, season: p.DraftSeason}))});
   const r = await callTrades("propose", {
     season: _season, team: selectedTeam1, password: pwInput.value, to: selectedTeam2,
     give: side(team1Selections, team1PickSelections), get: side(team2Selections, team2PickSelections),
-    note: noteInput.value || undefined, considerations: considerationsInput.value || undefined, counters: counterId ?? undefined
+    note: noteInput.value || undefined, considerations: considerationsInput.value || undefined, counters: counterId ?? undefined,
+    force: force || undefined
   });
   if (!r.ok) { proposeStatus.textContent = `FAILED: ${r.error}`; return; }
   window._fhlTeam = selectedTeam1;
@@ -230,6 +232,7 @@ display(html`<div class="card" style="max-width:50em;">
   <strong>Propose this trade</strong>: ${selectedTeam1} proposes to ${selectedTeam2}. It only happens if ${selectedTeam2}'s GM accepts, and then takes effect in the next period's rosters. The offer stays open until answered or withdrawn${_deadline ? `, or until the trade deadline (${_deadline})` : ""}.
   ${counterId ? html`<p><em>This is a counter-offer: sending it replaces ${selectedTeam2}'s earlier proposal.</em></p>` : ""}
   ${proposeError ? html`<p><em>${proposeError}</em></p>` : ""}
+  ${!proposeError && force ? html`<div style="margin:0.5rem 0; color:#b45309;">${sizeWarnings.map((w) => html`<div>⚠ ${w}</div>`)}You can still propose it if the waivers or signings are coming.</div>` : ""}
   <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">${pwInput} ${noteInput} ${proposeButton}</div>
   <div style="margin-top:0.5rem;">${considerationsInput}<div style="font-size:0.85em;">Future considerations (e.g. "conditional 2nd-round pick if he scores 60 points") are shown to both GMs and in the public trade log. The note above is private.</div></div>
   ${proposeStatus}

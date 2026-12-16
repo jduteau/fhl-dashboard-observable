@@ -13,7 +13,7 @@ and a proposal stays open until it is answered or withdrawn, or the trade deadli
 ```js
 import {pendingTransactions, applyPendingTransactions} from "./components/transactions.js";
 import {defaultTeam, mineClass, rememberTeam} from "./components/myTeam.js";
-import {callTrades, pickLabel, evaluateTrade, nextPeriodOf, agreedTrades, applyAgreedTrades, deadlineNotice} from "./components/trades.js";
+import {callTrades, pickLabel, evaluateTrade, pendingSizeProblems, nextPeriodOf, agreedTrades, applyAgreedTrades, deadlineNotice} from "./components/trades.js";
 
 const rosters = await FileAttachment("./data/rosters.json").json();
 const teamInfo = await FileAttachment("./data/teamInfo.json").json();
@@ -48,6 +48,13 @@ const teamOf = (abbr) => {
   const t = _tisd.teams.find((x) => x.ABBR === abbr);
   return {...t, LatestSalary: t.LatestSalary + _eff.salaryDelta.get(abbr) + _tx.salaryDelta.get(abbr), CASH: t.CASH - _tx.waiverCost.get(abbr)};
 };
+// Agreed trades that won't happen unless waivers or signings are recorded before the period starts (they were forced through)
+const sizeProblems = isCurrentSeason ? pendingSizeProblems({
+  trades: agreedTrades(tradesData, _season, nextPeriodOf(_rsd)),
+  sizeOf: (abbr) => _tx.roster.get(abbr).length,
+  period: nextPeriodOf(_rsd)
+}) : new Map();
+const sizeNote = (t) => sizeProblems.has(t.id) ? html`<div style="color:#b45309;">⚠ Pending roster size: ${sizeProblems.get(t.id)}</div>` : "";
 const playerById = new Map(_rsd.teamData.flatMap((t) => t.OVERALL.ROSTER.map((p) => [p.PLAYER_ID, p])));
 const playerText = (id) => {
   const p = playerById.get(id);
@@ -75,6 +82,7 @@ const tradeLog = logTrades.length
       <div>${t.to} receives: ${logAssets(t.give)}</div>
       <div>${t.from} receives: ${logAssets(t.get)}</div>
       ${t.considerations ? html`<div><strong>Future considerations:</strong> ${t.considerations}</div>` : ""}
+      ${sizeNote(t)}
     </div>`)}</div>`
   : html`<p><em>No trades yet this season.</em></p>`;
 
@@ -104,11 +112,11 @@ function tradeCard(t, me, period) {
 
   if (pending) {
     ev = evaluateTrade({
-      tisd: _tisd, team1: teamOf(me), team2: teamOf(other), roster1: rosterOf(me), roster2: rosterOf(other),
+      tisd: _tisd, period: t.period, team1: teamOf(me), team2: teamOf(other), roster1: rosterOf(me), roster2: rosterOf(other),
       out1: send.players.map((id) => playerById.get(id) ?? {}), out2: receive.players.map((id) => playerById.get(id) ?? {})
     });
     // Two-step buttons instead of a browser confirm() dialog: first click arms, second click acts.
-    const action = (label, decision, danger) => {
+    const action = (label, decision, force = false) => {
       const b = html`<button>${label}</button>`;
       let armed;
       b.onclick = async () => {
@@ -119,7 +127,7 @@ function tradeCard(t, me, period) {
         }
         clearTimeout(armed);
         b.disabled = true;
-        const r = await callTrades("respond", {season: _season, team: me, password: passwordInput.value, id: t.id, decision});
+        const r = await callTrades("respond", {season: _season, team: me, password: passwordInput.value, id: t.id, decision, force: force || undefined});
         await load(r.ok
           ? (decision === "accept" ? `Accepted. The trade takes effect in period ${t.period}'s rosters.` : `Trade ${decision === "decline" ? "declined" : "withdrawn"}.`)
           : `FAILED: ${r.error}`);
@@ -129,8 +137,9 @@ function tradeCard(t, me, period) {
     if (mine) {
       buttons.append(action("Withdraw", "withdraw"));
     } else {
-      const accept = action("Accept", "accept");
-      if (ev.blockers.length) accept.disabled = true;
+      // Roster sizes don't stop an accept: the GM can force it, expecting waivers or signings before the period starts
+      const force = ev.sizeWarnings.length > 0;
+      const accept = action(force ? "Accept anyway" : "Accept", "accept", force);
       buttons.append(accept, action("Decline", "decline"));
       // Counter: open Compare Teams with this team as team 1 and the original assets prefilled
       const q = new URLSearchParams({
@@ -168,8 +177,9 @@ function tradeCard(t, me, period) {
     ${ev ? html`<div style="font-size:0.9em;">
       After this trade: ${me} budget $${ev.budget1.toFixed(2)}, ${ev.size1} players · ${other} budget $${ev.budget2.toFixed(2)}, ${ev.size2} players
       ${ev.warnings.map((w) => html`<div style="color:#b45309;">⚠ ${w}</div>`)}
-      ${ev.blockers.map((b) => html`<div style="color:#b91c1c;">✖ ${b}</div>`)}
+      ${ev.sizeWarnings.map((w) => html`<div style="color:#b45309;">⚠ ${w}</div>`)}
     </div>` : ""}
+    ${t.status === "ACCEPTED" ? sizeNote(t) : ""}
     ${buttons}
   </div>`;
 }
@@ -220,6 +230,7 @@ adminButton.onclick = async () => {
     <div>${t.to} sends: ${adminSide(t.get)}</div>
     ${t.considerations ? html`<div><strong>Future considerations:</strong> ${t.considerations}</div>` : ""}
     ${t.note ? html`<div><em>"${t.note}"</em></div>` : ""}
+    ${t.status === "ACCEPTED" ? sizeNote(t) : ""}
   </div>`));
 };
 display(html`<details style="margin-top:1.5rem;"><summary><strong>Commissioner: all trade proposals</strong></summary>

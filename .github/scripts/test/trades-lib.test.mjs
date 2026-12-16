@@ -68,20 +68,60 @@ test("applyTrades skips a trade whose assets moved, without changing anything", 
   assert.match(t4.skipped, /does not exist/);
 });
 
-test("applyTrades enforces 20-36 players, counting earlier trades in the same batch", () => {
-  const rows = league({ ANA: 20, BOS: 36, CAR: 30 });
-  const p = picks();
-  const t1 = trade(1, { give: { players: ["ana01"] } });            // ANA 19 -> too few
-  const t2 = trade(2, { get: { players: ["bos01"] } });             // ANA 21, BOS 35 -> ok
-  const t3 = trade(3, { get: { players: ["bos02", "bos03"] } });    // ANA 23, BOS 33 -> ok
-  const t4 = trade(4, { from: "CAR", to: "BOS", give: { players: players("CAR", 4) } }); // BOS 37 -> too many
-  const t5 = trade(5, { from: "CAR", to: "BOS", give: { players: players("CAR", 3) } }); // BOS 36 -> ok (limit is inclusive)
-  const res = applyTrades(rows, [t1, t2, t3, t4, t5], p);
-  assert.deepEqual(res.applied, [uuid(2), uuid(3), uuid(5)]);
-  assert.match(t1.skipped, /ANA would have 19/);
-  assert.match(t4.skipped, /BOS would have 37/);
-  assert.equal(rows.filter((r) => r.ABBR === "ANA").length, 23);
-  assert.equal(rows.filter((r) => r.ABBR === "BOS").length, 36);
+test("applyTrades enforces 20-36 players on where each team ends up", () => {
+  const run = (sizes, trades) => {
+    const rows = league(sizes);
+    applyTrades(rows, trades, picks());
+    return (team) => rows.filter((r) => r.ABBR === team).length;
+  };
+  const short = trade(1, { give: { players: ["ana01"] } }); // ANA 19
+  run({ ANA: 20, BOS: 30 }, [short]);
+  assert.match(short.skipped, /ANA would have 19/);
+  const over = trade(2, { from: "CAR", to: "BOS", give: { players: players("CAR", 1) } }); // BOS 37
+  run({ BOS: 36, CAR: 30 }, [over]);
+  assert.match(over.skipped, /BOS would have 37/);
+  const limit = trade(3, { from: "CAR", to: "BOS", give: { players: players("CAR", 3) } }); // BOS 36
+  assert.equal(run({ BOS: 33, CAR: 30 }, [limit])("BOS"), 36);
+  assert.equal(limit.skipped, undefined);
+});
+
+test("applyTrades: a team can go 2 over in one trade and come back down in a later one", () => {
+  const rows = league({ ANA: 36, BOS: 30, CAR: 30 });
+  const up = trade(1, { get: { players: players("BOS", 2) } });                 // ANA 38
+  const down = trade(2, { to: "CAR", give: { players: ["ana01", "ana02"] } });  // ANA 36
+  const res = applyTrades(rows, [up, down], picks());
+  assert.deepEqual(res.applied, [uuid(1), uuid(2)]);
+  assert.equal(rows.filter((r) => r.ABBR === "ANA").length, 36);
+});
+
+test("applyTrades: if a team is still over at the end, only the newest trade that doesn't fit is skipped", () => {
+  const rows = league({ ANA: 36, BOS: 30, CAR: 30 });
+  const up = trade(1, { get: { players: players("BOS", 2) } });                // 38
+  const down = trade(2, { to: "CAR", give: { players: ["ana01", "ana02"] } }); // 36
+  const more = trade(3, { get: { players: ["bos03"] } });                      // 37
+  const res = applyTrades(rows, [up, down, more], picks());
+  assert.deepEqual(res.applied, [uuid(1), uuid(2)]);
+  assert.match(more.skipped, /ANA would have 37/);
+  assert.equal(rows.find((r) => r.ID === "bos03").ABBR, "BOS");
+});
+
+test("applyTrades: a smaller later trade still happens when a big earlier one has to be skipped", () => {
+  const rows = league({ ANA: 35, BOS: 30 });
+  const big = trade(1, { get: { players: players("BOS", 3) } });
+  const small = trade(2, { get: { players: ["bos04"] } });
+  assert.deepEqual(applyTrades(rows, [big, small], picks()).applied, [uuid(2)]);
+  assert.match(big.skipped, /ANA would have/);
+});
+
+test("applyTrades: skipping a trade for size also skips a later trade of a player it would have brought in", () => {
+  const rows = league({ ANA: 36, BOS: 30, CAR: 30 });
+  const up = trade(1, { get: { players: players("BOS", 3) } });                  // ANA 39
+  const onward = trade(2, { to: "CAR", give: { players: ["bos01"] } });          // ANA 38: still over
+  const res = applyTrades(rows, [up, onward], picks());
+  assert.deepEqual(res.applied, []);
+  assert.match(up.skipped, /ANA would have/);
+  assert.match(onward.skipped, /bos01 is not on ANA/);
+  assert.equal(rows.find((r) => r.ID === "bos01").ABBR, "BOS");
 });
 
 test("applyTrades re-evaluates stale flags from an earlier run", () => {

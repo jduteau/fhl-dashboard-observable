@@ -84,13 +84,14 @@ function loadTransactions(season, period) {
 }
 
 // The latest roster with the recorded transactions and agreed trades for `period` applied (players only; nothing is
-// written).
+// written). This is what a GM's lineup is checked against, so it includes trades that are still waiting for waivers to
+// bring a team within the roster limits, as the Roster page does; materialize re-checks the sizes.
 function postTradeRows(baseRows, season, period) {
   const rows = baseRows.map((r) => ({ ID: r.ID, ABBR: r.ABBR, RESERVE: r.RESERVE }));
   const x = loadTransactions(season, period);
   if (x) applyTransactions(rows, x.transactions);
   const t = loadTrades(season, period);
-  if (t) applyTrades(rows, t.trades, t.picksBySeason);
+  if (t) applyTrades(rows, t.trades, t.picksBySeason, undefined, { rosterSize: false });
   return rows;
 }
 

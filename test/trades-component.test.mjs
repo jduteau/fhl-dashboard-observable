@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {deadlineNotice} from "../src/components/trades.js";
-import { applyAgreedTrades, agreedTrades, nextPeriodOf, evaluateTrade } from "../src/components/trades.js";
+import { applyAgreedTrades, agreedTrades, nextPeriodOf, evaluateTrade, pendingSizeProblems } from "../src/components/trades.js";
 const row = (id, Position = "F", Reserve = "", Salary = 1) => ({ PLAYER_ID: id, Position, Reserve, Salary });
 const base = { ANA: [row("a1", "D", "", 5), row("a2", "F", "R", 3)], BOS: [row("b1", "G", "", 2)], CAR: [row("c1", "F", "", 4)] };
 const pk = { ANA: [{ PICK: "ANA1", DraftSeason: "2026-27" }], BOS: [], CAR: [] };
@@ -54,4 +54,29 @@ test("the deadline notice names the day and the closing time, then says it has p
   const open = deadlineNotice("2027-03-06", {...opts, now: new Date("2027-03-07T04:29:00Z")});
   assert.match(open, /Saturday, March 6, 2027\. Trading closes Mar 6.*11:30\sPM EST/);
   assert.match(deadlineNotice("2027-03-06", {...opts, now: new Date("2027-03-07T04:30:00Z")}), /March 6, 2027\) has passed/);
+});
+
+test("evaluateTrade: a roster outside the limits is a warning that says what the team must do", () => {
+  const team = (ABBR) => ({ ABBR, CASH: 1000, LatestSalary: 325 });
+  const roster = (n) => Array.from({ length: n }, () => ({}));
+  const ev = evaluateTrade({ tisd: { lastPeriodNum: 10 }, period: 11, team1: team("ANA"), team2: team("BOS"), roster1: roster(38), roster2: roster(18), out1: [], out2: [] });
+  assert.deepEqual(ev.sizeWarnings, [
+    "ANA would have 38 players (must be 20-36). ANA must waive 2 before period 11 starts or this trade won't happen.",
+    "BOS would have 18 players (must be 20-36). BOS must add 2 before period 11 starts or this trade won't happen.",
+  ]);
+});
+
+test("pendingSizeProblems: flags agreed trades that don't fit yet, in the order materialize applies them", () => {
+  const t = (id, at, give, get) => ({ id, from: "ANA", to: "BOS", acceptedAt: at, give: { players: Array(give).fill({}) }, get: { players: Array(get).fill({}) } });
+  const sizes = { ANA: 35, BOS: 28 };
+  const run = (trades, s = sizes) => pendingSizeProblems({ trades, sizeOf: (a) => s[a], period: 11 });
+  const big = t("a", "2026-12-01", 0, 3); // ANA 38
+  assert.match(run([big]).get("a"), /ANA would have 38 players .* before period 11 starts/);
+  assert.equal(run([big], { ANA: 33, BOS: 28 }).size, 0); // once the two waivers are recorded
+  // 2 over, then a later trade brings ANA back down: neither is flagged
+  assert.equal(run([t("a", "2026-12-01", 0, 3), t("d", "2026-12-04", 2, 0)]).size, 0);
+  // the trade that doesn't fit doesn't count against the later one; one that does fit does
+  assert.deepEqual([...run([t("b", "2026-12-02", 0, 1), big]).keys()], ["a"]);
+  assert.deepEqual([...run([t("b", "2026-12-02", 0, 1), t("c", "2026-12-03", 0, 1)]).keys()], ["c"]);
+  assert.equal(run([{ ...big, appliedAt: "x" }]).size, 0);
 });

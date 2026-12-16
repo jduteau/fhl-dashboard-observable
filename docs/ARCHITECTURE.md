@@ -125,7 +125,10 @@ flowchart LR
   detail is in the Worker log. `owners.csv` only supplies
   public owner names and locations.
 - **Trade rules enforced here:** each side must own what it gives (latest roster + draft picks, with already-agreed
-  trades applied in order), both rosters must end with 20-36 players, and open proposals using an asset that has just
+  trades applied in order), both rosters must end with 20-36 players unless the GM sends `force: true` (proposing and
+  accepting each need it; materialize judges sizes on where each team ends up after all of the period's trades and skips
+  the newest trades that leave a team outside the limits (`settleTrades`), while lineup submissions
+  are validated as if it will happen), and open proposals using an asset that has just
   been traded become `VOID`. A proposal stays open across periods until it is answered or withdrawn; an accepted trade
   takes effect in the next period at the time of acceptance.
 - **Trade deadline:** the `tradeDeadline` column of `seasons.csv` (`YYYY-MM-DD`, blank = none) is the last day trades

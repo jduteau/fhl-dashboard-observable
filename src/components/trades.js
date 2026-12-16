@@ -1,7 +1,7 @@
 // Shared by the Compare Teams (propose), Trades (inbox) and My Account pages.
 
 import {MIN_ROSTER, MAX_ROSTER, POSITION_ORDER, projectedBudget} from "./leagueRules.js";
-import {tradeCutoff} from "./tradeRules.js";
+import {tradeCutoff, settleTrades} from "./tradeRules.js";
 
 export {MIN_ROSTER, MAX_ROSTER};
 
@@ -32,8 +32,9 @@ export const pickLabel = (p) => `${p.PICK ?? p.pick} (${p.DraftSeason ?? p.seaso
 // What a trade does to the two teams (same budget formula Compare Teams has always used).
 //   team1/team2: team-info rows (CASH, LatestSalary); roster1/roster2: current rosters;
 //   out1/out2: player objects (with Salary) that team1/team2 send away.
-// warnings = budget goes negative (allowed); blockers = roster size outside 20-36 (the Worker refuses these).
-export function evaluateTrade({tisd, team1, team2, roster1, roster2, out1, out2}) {
+// warnings = budget goes negative (allowed); sizeWarnings = roster size outside 20-36 (the Worker refuses these unless the
+// GM forces the trade through, and it won't be applied unless the size is fixed by the time `period` starts).
+export function evaluateTrade({tisd, team1, team2, roster1, roster2, out1, out2, period}) {
   const sum = (players) => players.reduce((total, p) => total + (p?.Salary || 0), 0);
   const budget = (team, salaryOut, salaryIn) => projectedBudget(team.CASH, team.LatestSalary - salaryOut + salaryIn, tisd.lastPeriodNum);
   const budget1 = budget(team1, sum(out1), sum(out2));
@@ -41,12 +42,26 @@ export function evaluateTrade({tisd, team1, team2, roster1, roster2, out1, out2}
   const size1 = roster1.length - out1.length + out2.length;
   const size2 = roster2.length - out2.length + out1.length;
   const warnings = [];
-  const blockers = [];
+  const sizeWarnings = [];
   for (const [abbr, b, size] of [[team1.ABBR, budget1, size1], [team2.ABBR, budget2, size2]]) {
     if (b < 0) warnings.push(`${abbr}'s budget would be negative ($${b.toFixed(2)})`);
-    if (size < MIN_ROSTER || size > MAX_ROSTER) blockers.push(`${abbr} would have ${size} players (must be ${MIN_ROSTER}-${MAX_ROSTER})`);
+    if (size < MIN_ROSTER || size > MAX_ROSTER) sizeWarnings.push(sizeWarning(abbr, size, period));
   }
-  return {budget1, budget2, size1, size2, warnings, blockers};
+  return {budget1, budget2, size1, size2, warnings, sizeWarnings};
+}
+
+function sizeWarning(abbr, size, period) {
+  const fix = size > MAX_ROSTER ? `waive ${size - MAX_ROSTER}` : `add ${MIN_ROSTER - size}`;
+  return `${abbr} would have ${size} players (must be ${MIN_ROSTER}-${MAX_ROSTER}). ${abbr} must ${fix} before period ${period} starts or this trade won't happen.`;
+}
+
+// Agreed trades that would be skipped for roster size if the period started now: Map(trade id -> message). Uses the same
+// settleTrades as materialize, so sizes are judged after all of the period's trades.
+//   trades: agreedTrades(...); sizeOf(abbr) -> players now, with the recorded transactions applied
+export function pendingSizeProblems({trades, sizeOf, period}) {
+  const {skipped} = settleTrades(trades.filter((t) => !t.appliedAt), {sizeOf});
+  return new Map([...skipped].map(([id, reason]) => [id,
+    `${reason}. This trade won't happen unless waivers, signings or another trade fix that before period ${period} starts.`]));
 }
 
 // The period trades (and transactions and roster moves) take effect in: the one after the newest roster file, whether or not

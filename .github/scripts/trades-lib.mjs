@@ -5,7 +5,7 @@
 //     appliedAt?  (set by materialize when the trade was applied to the new roster),
 //     skipped?    (set by materialize, with the reason, when the trade could no longer be applied) }
 // `give` is what team `from` sends to `to`; `get` is what `from` receives.
-import { tradeProblem, TEAM, PLAYER, PICK, SEASON, TRADE_ID } from "../../src/components/tradeRules.js";
+import { tradeProblem, settleTrades, TEAM, PLAYER, PICK, SEASON, TRADE_ID } from "../../src/components/tradeRules.js";
 
 function cleanSide(side, label) {
   const players = side?.players ?? [];
@@ -81,50 +81,66 @@ export function revertAppliedPicks(trades, picksBySeason) {
 // Applies trades (oldest first) to the new period's roster rows and to draft-pick ownership.
 //   rows:          [{ID, ABBR, RESERVE}] - mutated: traded players change ABBR and keep their RESERVE designation
 //   picksBySeason: Map(draftSeason -> Map(pickId -> ownerAbbr)) - mutated
-// A trade is applied all-or-nothing and re-checked against current ownership and roster sizes; one that can no
-// longer happen is skipped with a reason. Mutates each trade, setting appliedAt or skipped; a trade that was applied
-// before and applies again keeps its original appliedAt, so running this again changes nothing.
-export function applyTrades(rows, trades, picksBySeason, now = new Date().toISOString()) {
-  const rowById = new Map(rows.map((r) => [r.ID, r]));
-  const sizes = new Map();
-  for (const r of rows) sizes.set(r.ABBR, (sizes.get(r.ABBR) ?? 0) + 1);
+// A trade is applied all-or-nothing and re-checked against ownership; roster sizes are judged on where the teams end up
+// after all the trades (see settleTrades). One that can't happen is skipped with a reason. Mutates each trade, setting
+// appliedAt or skipped; a trade that was applied before and applies again keeps its original appliedAt, so running this
+// again changes nothing.
+// {rosterSize: false} leaves out the roster size check, to see the roster as GMs see it while a forced trade is waiting
+// for waivers. Never use it to write a roster file.
+export function applyTrades(rows, trades, picksBySeason, now = new Date().toISOString(), { rosterSize = true } = {}) {
+  // Tolerate hand-edited files with a missing players/picks list.
+  const legsOf = (t) => [
+    { giver: t.from, receiver: t.to, players: t.give?.players ?? [], picks: t.give?.picks ?? [] },
+    { giver: t.to, receiver: t.from, players: t.get?.players ?? [], picks: t.get?.picks ?? [] },
+  ];
+  // Why `t` can't happen once the trades in `earlier` have, going by who owns what
+  const ownershipProblem = (t, earlier) => {
+    const players = new Map(), picks = new Map();
+    for (const leg of earlier.flatMap(legsOf)) {
+      for (const id of leg.players) players.set(id, leg.receiver);
+      for (const p of leg.picks) picks.set(`${p.season}|${p.pick}`, leg.receiver);
+    }
+    const original = new Map(rows.map((r) => [r.ID, r.ABBR]));
+    return tradeProblem(legsOf(t), {
+      playerOwner: (id) => players.get(id) ?? original.get(id),
+      pickOwner: (season, pick) => picks.get(`${season}|${pick}`) ?? picksBySeason.get(season)?.get(pick),
+    }, { rosterSize: false });
+  };
+
+  let happening = [];
+  const reasons = new Map();
+  if (rosterSize) {
+    const sizes = new Map();
+    for (const r of rows) sizes.set(r.ABBR, (sizes.get(r.ABBR) ?? 0) + 1);
+    const settled = settleTrades(trades, { sizeOf: (team) => sizes.get(team) ?? 0, problem: ownershipProblem });
+    happening = settled.applied;
+    for (const [id, reason] of settled.skipped) reasons.set(id, reason);
+  } else {
+    for (const t of [...trades].sort(byAcceptedAt)) {
+      const problem = ownershipProblem(t, happening);
+      if (problem) reasons.set(t.id, problem);
+      else happening.push(t);
+    }
+  }
+
   const applied = [];
   const skipped = [];
-
   for (const t of [...trades].sort(byAcceptedAt)) {
     const previouslyAppliedAt = t.skipped ? undefined : t.appliedAt; // a flag left beside `skipped` is stale
     delete t.appliedAt;
     delete t.skipped;
-    // Tolerate hand-edited files with a missing players/picks list.
-    const items = (side) => ({ players: side?.players ?? [], picks: side?.picks ?? [] });
-    const legs = [
-      { giver: t.from, receiver: t.to, items: items(t.give) },
-      { giver: t.to, receiver: t.from, items: items(t.get) },
-    ];
-    const problem = tradeProblem(
-      legs.map(({ giver, receiver, items }) => ({ giver, receiver, players: items.players, picks: items.picks })),
-      {
-        playerOwner: (id) => rowById.get(id)?.ABBR,
-        pickOwner: (season, pick) => picksBySeason.get(season)?.get(pick),
-        size: (team) => sizes.get(team) ?? 0,
-      }
-    );
-
-    if (problem) {
-      t.skipped = problem;
-      skipped.push({ id: t.id, reason: problem });
-      continue;
+    if (reasons.has(t.id)) {
+      t.skipped = reasons.get(t.id);
+      skipped.push({ id: t.id, reason: t.skipped });
+    } else {
+      t.appliedAt = previouslyAppliedAt ?? now;
+      applied.push(t.id);
     }
-    for (const { giver, receiver, items } of legs) {
-      for (const id of items.players) {
-        rowById.get(id).ABBR = receiver;
-        sizes.set(giver, sizes.get(giver) - 1);
-        sizes.set(receiver, (sizes.get(receiver) ?? 0) + 1);
-      }
-      for (const p of items.picks) picksBySeason.get(p.season).set(p.pick, receiver);
-    }
-    t.appliedAt = previouslyAppliedAt ?? now;
-    applied.push(t.id);
+  }
+  const rowById = new Map(rows.map((r) => [r.ID, r]));
+  for (const leg of happening.flatMap(legsOf)) {
+    for (const id of leg.players) rowById.get(id).ABBR = leg.receiver;
+    for (const p of leg.picks) picksBySeason.get(p.season).set(p.pick, leg.receiver);
   }
   return { applied, skipped };
 }

@@ -586,3 +586,25 @@ test("a free agent signed this period cannot be traded, a waived player cannot e
   assert.equal((await propose(A, { to: "BOS", give: {}, get: { players: ["bos01"] } })).status, 400);
   ok(await propose(A, { to: "BOS", give: { players: ["ana01"] }, get: {} })); // others are unaffected
 });
+
+test("a GM can force a proposal and an accept past the roster size check", async () => {
+  const short = { to: "BOS", give: {}, get: { players: ["bos01"] } }; // leaves BOS with 19
+  assert.equal((await propose(A, short)).status, 400);
+  assert.equal((await propose(A, { ...short, force: "yes" })).status, 400); // only a real true counts
+  const { id } = ok(await propose(A, { ...short, force: true }));
+  // the other GM has to choose to force it too; a plain accept is refused and the offer stays open
+  const plain = await respond(B, id, "accept");
+  assert.equal(plain.status, 400);
+  assert.match(plain.body.error, /BOS would have 19/);
+  assert.equal(ok(await list(B)).trades[0].status, "PROPOSED");
+  const r = ok(await post("/trades/respond", { ...B, id, decision: "accept", force: true }));
+  assert.equal(r.status, "ACCEPTED");
+  assert.equal(dispatches.at(-1).event_type, "trade-approved");
+});
+
+test("forcing does not get past the ownership checks", async () => {
+  const r = await propose(A, { to: "BOS", give: { players: ["bos01"] }, get: {}, force: true });
+  assert.equal(r.status, 400);
+  assert.match(r.body.error, /not on ANA/);
+  assert.equal((await propose(A, { to: "BOS", give: { picks: [{ pick: "BOS1", season: "2026-27" }] }, get: {}, force: true })).status, 400);
+});

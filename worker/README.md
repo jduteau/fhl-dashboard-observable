@@ -43,11 +43,12 @@ leaves the old Worker working, then deploy the new Worker (step 4). Afterwards t
 `npx wrangler d1 execute fhl-trades --remote --command "DROP TABLE IF EXISTS auth_failures"`.
 
 Request shapes (`season` must be the current season; `give` = what the proposer sends, `get` = what they receive):
-- propose: `{season, team, password, to, give:{players:[id], picks:[{pick,season}]}, get:{...}, note?, considerations?, counters?: tradeId}  (`note` is private to the other GM; `considerations` is free text that is public: both GMs, the trade log, the emails and Discord)`
+- propose: `{season, team, password, to, give:{players:[id], picks:[{pick,season}]}, get:{...}, note?, considerations?, counters?: tradeId, force?: true}  (`note` is private to the other GM; `considerations` is free text that is public: both GMs, the trade log, the emails and Discord)`
 - list: `{season, team, password}` -> `{period, trades:[{id, from, to, status, give, get, ...}]}`
-- respond: `{season, team, password, id, decision: "accept"|"decline"|"withdraw"}`
+- respond: `{season, team, password, id, decision: "accept"|"decline"|"withdraw", force?: true}`
 
-Rules enforced server-side: each side must own what it gives, both rosters must end with 20-36 players, and a
+Rules enforced server-side: each side must own what it gives, both rosters must end with 20-36 players (unless the request has `force: true`: the GM expects waivers or signings to fix
+the sizes before the period starts), and a
 proposal stays open until answered or withdrawn, or until the trade deadline (`tradeDeadline` in `seasons.csv`) passes. Ownership is the latest roster + `draft_picks.csv`
 (current and next season) **with the already-accepted trades for the period applied in order**, so a player or pick a
 team is about to receive can be traded onward in a later trade, while one it already gave away can't be offered again.
@@ -97,7 +98,7 @@ Troubleshooting (`npx wrangler tail` shows the Worker logs; they name the recipi
    post-trade roster (exactly 20 active, 6-7 D, 2 G). So a GM sets the lineup for the roster they will really have.
 4. When the commissioner runs **Apply Roster Moves** (materialize) for the next period, it applies the trades first:
    players change team in `rosters_pNN.csv` and traded picks change owner in the `draft_picks.csv` files. Each trade is
-   re-checked (ownership, 20-36 players) and skipped with a warning in the run log if it can no longer happen;
+   re-checked (ownership, and 20-36 players after all of the period's trades, so a later trade can fix a forced one) and skipped with a warning in the run log if it can no longer happen;
    `appliedAt` / `skipped` are written into the trades file. Then each team's lineup moves are applied. If a trade was
    agreed *after* a GM submitted (so their submission names players they no longer have), the moves that no longer fit
    are ignored with a warning, and if the rest isn't a legal lineup the team keeps its current lineup; the Roster page

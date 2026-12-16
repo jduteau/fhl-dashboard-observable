@@ -81,3 +81,10 @@ test("every tradeDeadline in seasons.csv is a real date", () => {
   const rows = csvParse(readFileSync(new URL("../src/data/static/seasons.csv", import.meta.url), "utf-8"));
   for (const r of rows) assert.doesNotThrow(() => tradeCutoff(r.tradeDeadline));
 });
+
+test("rosterSize: false leaves out the size check and nothing else", () => {
+  const opts = { rosterSize: false };
+  assert.equal(tradeProblem(legs({ players: ["a1", "a2"] }, {}), state(), opts), null);
+  assert.equal(tradeProblem(legs({ players: ["b1"] }, {}), state(), opts), "b1 is not on ANA's roster");
+  assert.equal(tradeProblem(legs({ picks: [P("BOS1")] }, {}), state(), opts), "ANA does not own BOS1 (2026-27)");
+});
