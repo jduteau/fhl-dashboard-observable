@@ -1,0 +1,28 @@
+{
+  "trades": [
+    {
+      "id": "c82119f0-324d-4d80-be6f-4bc8f5efdc95",
+      "from": "CHI",
+      "to": "TBL",
+      "give": {
+        "players": [
+          "borgewi01",
+          "cowanea01"
+        ],
+        "picks": [
+          {
+            "pick": "CHI1",
+            "season": "2027-28"
+          }
+        ]
+      },
+      "get": {
+        "players": [
+          "larkidy01"
+        ],
+        "picks": []
+      },
+      "acceptedAt": "2026-12-15T20:19:33.479Z"
+    }
+  ]
+}
