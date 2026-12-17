@@ -14,5 +14,13 @@
       "fleurha01"
     ],
     "submittedAt": "2026-12-17T16:45:28.344Z"
+  },
+  "ANA": {
+    "promote": [
+      "backos01",
+      "pelleja01"
+    ],
+    "demote": [],
+    "submittedAt": "2026-12-17T22:02:43.933Z"
   }
 }
