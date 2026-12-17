@@ -149,7 +149,7 @@ flowchart LR
 - **Lifecycle of data:** once a trade is accepted it is *also* written to the repo (see Record Trades), so the public
   trade log never depends on D1. D1 is the working store for the negotiation.
 - **Inspecting it:** `cd worker && npx wrangler d1 execute fhl-trades --remote --command "SELECT * FROM trades"`, or the
-  Commissioner section of the Trades page.
+  unlisted Commissioner page (`/Commissioner`).
 
 ### 4. GitHub Actions (`.github/workflows/`)
 All workflows that change data commit to `master` as `github-actions[bot]`, and the Deploy workflow then rebuilds.
@@ -249,7 +249,7 @@ the league email, with mentions disabled. Unset means off.
    the following materialize run creates the period after.
 
 ### Free agents and waivers
-1. The commissioner uses the **Free Agents & Waivers** page (commissioner password) as transactions show up in FHL Trader.
+1. The commissioner uses the unlisted **Commissioner** page (`/Commissioner`, commissioner password) as transactions show up in FHL Trader.
    Three kinds: *waive* (a team cuts a player), *claim* (a team claims a player off waivers: he moves straight from the
    other team, keeping his contract and active/reserve status, like a trade the commissioner makes), and *sign* (a team adds a
    free agent in reserve for a salary; the contract is always `C-YY`, e.g. `C-27` in 2026-27). A waiver run can be dozens,
@@ -304,7 +304,7 @@ Set Worker secrets with `cd worker && npx wrangler secret put NAME`. List them w
 
 - GM passwords are stored only as salted PBKDF2 hashes in D1 and emails only in D1, so neither is in the public
   repository or the built site. Older commits of `owners.csv` still contain the original plain-text passwords and
-  emails (history was not rewritten), so those passwords should be changed (My Account or the commissioner reset).
+  emails (history was not rewritten), so those passwords should be changed (My Account or the reset on `/Commissioner`).
   Passwords are a light barrier, not strong security: they are sent with each request (no session). The lockout
   is per caller, so a stranger cannot lock a GM out, but someone using many addresses could still guess slowly; Cloudflare
   rate-limiting rules can be added in front of the Worker if abuse becomes a concern.
@@ -325,7 +325,7 @@ Set Worker secrets with `cd worker && npx wrangler secret put NAME`. List them w
 | Start a new period | Actions tab -> **Apply Roster Moves** -> Run workflow (materialize) |
 | Re-run stats for a period | Actions tab -> **Read Stats** -> Run workflow, optionally enter season and period |
 | Redeploy the site | Actions tab -> **Deploy** -> Run workflow |
-| See every trade proposal | Trades page -> Commissioner section (needs `ADMIN_PASSWORD`) |
+| See every trade proposal | `/Commissioner` -> All trade proposals (needs `ADMIN_PASSWORD`) |
 | Watch Worker logs | `cd worker && npx wrangler tail` |
 | Deploy Worker changes | `cd worker && npx wrangler deploy` |
 | Run the tests | `node --test worker/test/trades.test.mjs .github/scripts/test/trades-lib.test.mjs test/trades-component.test.mjs` |

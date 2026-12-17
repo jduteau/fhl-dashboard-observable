@@ -28,8 +28,9 @@ Local preview reads the data files in the repo; submitting moves or trades from 
 | Team Roster | Rosters by period; **Next Period** tab lets a GM submit lineup moves (password required) |
 | Overall Stats | Cumulative stats across periods |
 | Compare Teams | Compare two teams and **propose or counter a trade** (password required) |
-| My Account | A GM changes their own password and notification email; the commissioner resets forgotten passwords |
-| Trades | A GM's inbox (accept / decline / counter / withdraw), the public trade log, and a commissioner view of all proposals |
+| My Account | A GM changes their own password and notification email |
+| Trades | A GM's inbox (accept / decline / counter / withdraw), and the public trade log |
+| Commissioner | Not in the sidebar, open `/Commissioner` directly: record free agents and waivers, add a player, see all trade proposals, reset a GM's password or email |
 | Stats Visualizations | Charts |
 | Playoffs / Playoff Statistics | Bracket and team-vs-team playoff stats |
 
@@ -101,7 +102,7 @@ The full story, with diagrams and a table of secrets, is in [docs/ARCHITECTURE.m
 | Re-fetch stats | Actions -> **Read Stats** -> Run workflow (optional season/period) |
 | Redeploy the site | Actions -> **Deploy** -> Run workflow |
 | Deploy Worker changes | `cd worker && npx wrangler deploy` (not automatic) |
-| Change a GM's password/email | The GM does it on **My Account**; for a forgotten password the commissioner uses the Commissioner section of that page (no repo edit) |
+| Change a GM's password/email | The GM does it on **My Account**; for a forgotten password the commissioner uses the `/Commissioner` page (no repo edit) |
 
 ## Technical stack
 

@@ -166,7 +166,8 @@ export function makeMailer(env, owners, execCtx) {
         const jobs = emails.map((e) => sendEmail(env, e));
         // Accepted trades are also posted to Discord, using the same text as the league email (no lineup advice, no note).
         const league = emails.find((e) => e.label === "league");
-        if (league) jobs.push(sendDiscord(env, `**${league.subject}**\n${league.message.replace(/\n- FHL Dashboard$/, "")}`));
+        // The email's bullets are indented, but Discord renders every indented bullet after the first as a nested one.
+        if (league) jobs.push(sendDiscord(env, `**${league.subject}**\n${league.message.replace(/\n- FHL Dashboard$/, "").replace(/^ +- /gm, "- ")}`));
         await Promise.all(jobs);
       } catch (e) {
         console.error(`Could not send ${event} emails: ${e.message}`);

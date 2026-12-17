@@ -532,6 +532,8 @@ test("discord: an accepted trade is posted to the webhook (no note, no mentions)
     assert.ok(/Anna One/.test(posts[0].content) && /Bo Sone/.test(posts[0].content));
     assert.ok(!/secret note|lineup|FHL Dashboard$/.test(posts[0].content));
     assert.deepEqual(posts[0].allowed_mentions, { parse: [] });
+    assert.match(posts[0].content, /^- Anna One$/m); // unindented, or Discord nests the bullets after the first
+    assert.doesNotMatch(posts[0].content, /^ +-/m);
   } finally {
     globalThis.fetch = realFetch;
     delete env.DISCORD_WEBHOOK_URL;

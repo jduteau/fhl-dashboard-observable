@@ -35,7 +35,7 @@ Setup (once):
    `node worker/seed-accounts.mjs owners-old.csv > worker/seed-accounts.sql`, then
    `npx wrangler d1 execute fhl-trades --remote --file=seed-accounts.sql`, then delete `seed-accounts.sql` and `owners-old.csv` (both hold credentials).
    Existing rows are never overwritten. After that GMs manage their own details on the My Account page, and the commissioner
-   (`ADMIN_PASSWORD`) can set a team's password or email there.
+   (`ADMIN_PASSWORD`) can set a team's password or email on the `/Commissioner` page.
 4. `npx wrangler deploy`
 
 Upgrading a Worker that is already live (when `login_failures` is new): run step 2 first, which only adds the table and
@@ -56,7 +56,7 @@ When a trade is accepted, other open proposals in which the same team gives any 
 The dashboard (Compare Teams, Trades, Roster) shows the same post-trade state from the trade log.
 
 ### Commissioner view
-The **Commissioner** section at the bottom of the Trades page lists every proposal of the season, whoever it involves,
+The **All trade proposals** section of the unlisted `/Commissioner` page lists every proposal of the season, whoever it involves,
 with its status and private note (read-only). It is protected by its own password, not a team's: set it with
 `cd worker && npx wrangler secret put ADMIN_PASSWORD`. Until it is set the endpoint (`POST /trades/admin-list`) refuses everyone.
 

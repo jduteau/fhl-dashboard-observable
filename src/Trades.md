@@ -76,14 +76,33 @@ const logAssets = (side) => [...side.players.map((p) => p.name), ...side.picks.m
 const logStatus = (t) => t.skipped ? html`<em style="color:#b91c1c;">Not applied: ${t.skipped}</em>`
   : t.appliedAt ? html`<em>Completed (in period ${t.period}'s rosters)</em>`
   : html`<em>Agreed; takes effect in period ${t.period}'s rosters</em>`;
+const logCard = (t) => html`<div class="card ${mineClass([t.from, t.to], "fhl-mine-card")}" style="max-width:50em;">
+  <div><strong>${t.from} ⇄ ${t.to}</strong> · agreed ${new Date(t.acceptedAt).toLocaleDateString()} · ${logStatus(t)}</div>
+  <div>${t.to} receives: ${logAssets(t.give)}</div>
+  <div>${t.from} receives: ${logAssets(t.get)}</div>
+  ${t.considerations ? html`<div><strong>Future considerations:</strong> ${t.considerations}</div>` : ""}
+  ${sizeNote(t)}
+</div>`;
+// One collapsible group per period, newest first; only the newest starts open
+const logGroups = [...Map.groupBy(logTrades, (t) => t.period)].sort(([a], [b]) => b - a)
+  .map(([period, trades], i) => {
+    const d = html`<details style="margin:0.5rem 0;">
+      <summary style="cursor:pointer;"><strong>Period ${period}</strong> · ${trades.length} ${trades.length === 1 ? "trade" : "trades"}</summary>
+      ${trades.map(logCard)}
+    </details>`;
+    d.open = i === 0;
+    return d;
+  });
+const setLogOpen = (open) => () => logGroups.forEach((d) => { d.open = open; });
+const expandAll = html`<button>Expand all</button>`;
+const collapseAll = html`<button>Collapse all</button>`;
+expandAll.onclick = setLogOpen(true);
+collapseAll.onclick = setLogOpen(false);
 const tradeLog = logTrades.length
-  ? html`<div>${logTrades.map((t) => html`<div class="card ${mineClass([t.from, t.to], "fhl-mine-card")}" style="max-width:50em;">
-      <div><strong>${t.from} ⇄ ${t.to}</strong> · agreed ${new Date(t.acceptedAt).toLocaleDateString()} · ${logStatus(t)}</div>
-      <div>${t.to} receives: ${logAssets(t.give)}</div>
-      <div>${t.from} receives: ${logAssets(t.get)}</div>
-      ${t.considerations ? html`<div><strong>Future considerations:</strong> ${t.considerations}</div>` : ""}
-      ${sizeNote(t)}
-    </div>`)}</div>`
+  ? html`<div>
+      ${logGroups.length > 1 ? html`<div style="display:flex; gap:0.5rem;">${expandAll}${collapseAll}</div>` : ""}
+      ${logGroups}
+    </div>`
   : html`<p><em>No trades yet this season.</em></p>`;
 
 const section = (title, trades, build, open = true) => {
@@ -209,34 +228,6 @@ loadButton.onclick = () => load();
 display(html`<div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:flex-end;">${teamSelector} ${passwordInput} ${loadButton}</div>`);
 display(status);
 display(inbox);
-
-// Commissioner: every proposal of the season, read-only, behind its own password (ADMIN_PASSWORD on the Worker).
-const adminPassword = html`<input type="password" placeholder="Commissioner password" autocomplete="off">`;
-const adminButton = html`<button>Show all trades</button>`;
-const adminStatus = html`<div style="margin:0.5rem 0;"></div>`;
-const adminList = html`<div></div>`;
-const statusLabel = {PROPOSED: "Pending", ACCEPTED: "Accepted", APPLIED: "Completed", DECLINED: "Declined", WITHDRAWN: "Withdrawn", COUNTERED: "Countered", VOID: "Void", EXPIRED: "Expired"};
-const adminSide = (side) => [...side.players.map(playerText), ...side.picks.map(pickLabel)].join("; ") || "nothing";
-adminButton.onclick = async () => {
-  adminStatus.textContent = "Loading…";
-  const r = await callTrades("admin-list", {season: _season, password: adminPassword.value});
-  if (!r.ok) { adminStatus.textContent = `FAILED: ${r.error}`; adminList.replaceChildren(); return; }
-  const {trades} = r.data;
-  const counts = Object.entries(Object.groupBy(trades, (t) => t.status)).map(([k, v]) => `${v.length} ${statusLabel[k] ?? k}`).join(" · ");
-  adminStatus.textContent = `${trades.length} proposals${counts ? ` (${counts})` : ""} · updated ${new Date().toLocaleTimeString()}`;
-  adminList.replaceChildren(...trades.map((t) => html`<div class="card" style="max-width:50em;">
-    <div><strong>${t.from} → ${t.to}</strong> · <em>${statusLabel[t.status] ?? t.status}</em> · period ${t.period} · proposed ${new Date(t.createdAt).toLocaleString()}${t.respondedAt ? ` · answered ${new Date(t.respondedAt).toLocaleString()}` : ""}${t.counters ? " · counter-offer" : ""}</div>
-    <div>${t.from} sends: ${adminSide(t.give)}</div>
-    <div>${t.to} sends: ${adminSide(t.get)}</div>
-    ${t.considerations ? html`<div><strong>Future considerations:</strong> ${t.considerations}</div>` : ""}
-    ${t.note ? html`<div><em>"${t.note}"</em></div>` : ""}
-    ${t.status === "ACCEPTED" ? sizeNote(t) : ""}
-  </div>`));
-};
-display(html`<details style="margin-top:1.5rem;"><summary><strong>Commissioner: all trade proposals</strong></summary>
-  <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:flex-end; margin-top:0.5rem;">${adminPassword} ${adminButton}</div>
-  ${adminStatus}${adminList}
-</details>`);
 
 display(html`<h2>League trade log</h2>`);
 display(tradeLog);
