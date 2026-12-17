@@ -23,6 +23,24 @@
         "picks": []
       },
       "acceptedAt": "2026-12-15T20:19:33.479Z"
+    },
+    {
+      "id": "2815b135-03b8-4bbb-8a37-d13d7bf1c207",
+      "from": "SJS",
+      "to": "MTL",
+      "give": {
+        "players": [
+          "haighhu01"
+        ],
+        "picks": []
+      },
+      "get": {
+        "players": [
+          "armiajo01"
+        ],
+        "picks": []
+      },
+      "acceptedAt": "2026-12-17T15:47:21.184Z"
     }
   ]
 }
