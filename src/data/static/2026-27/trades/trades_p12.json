@@ -64,6 +64,25 @@
         "picks": []
       },
       "acceptedAt": "2026-12-17T15:48:21.001Z"
+    },
+    {
+      "id": "95c523e9-1de1-4cdd-b7a7-1290fd0d6fcc",
+      "from": "PHI",
+      "to": "TBL",
+      "give": {
+        "players": [
+          "morozil01",
+          "zavraeg01"
+        ],
+        "picks": []
+      },
+      "get": {
+        "players": [
+          "tarasvl01"
+        ],
+        "picks": []
+      },
+      "acceptedAt": "2026-12-17T16:12:59.268Z"
     }
   ]
 }
