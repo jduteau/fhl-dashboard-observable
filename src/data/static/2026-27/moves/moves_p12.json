@@ -29,5 +29,16 @@
       "jamesdo01"
     ],
     "submittedAt": "2026-12-18T02:17:26.506Z"
+  },
+  "VEG": {
+    "promote": [
+      "dumoubr01",
+      "steelsa01"
+    ],
+    "demote": [
+      "samuema02",
+      "jennebo01"
+    ],
+    "submittedAt": "2026-12-18T22:28:19.857Z"
   }
 }
