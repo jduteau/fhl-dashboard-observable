@@ -17,6 +17,24 @@
       "salary": 1,
       "contract": "C-27",
       "at": "2026-12-16T14:24:16.623Z"
+    },
+    {
+      "id": "0a787cbb-6316-8763-a0ea-f58db3de22de",
+      "type": "sign",
+      "team": "PHI",
+      "player": "lundca01",
+      "salary": 1,
+      "contract": "C-27",
+      "at": "2026-12-18T04:32:52.715Z"
+    },
+    {
+      "id": "f151127a-a452-f91f-985c-3cc1d8904e42",
+      "type": "sign",
+      "team": "TOR",
+      "player": "kaliyar01",
+      "salary": 1,
+      "contract": "C-27",
+      "at": "2026-12-18T04:32:52.716Z"
     }
   ]
 }
