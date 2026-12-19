@@ -47,5 +47,14 @@
     ],
     "demote": [],
     "submittedAt": "2026-12-18T23:24:13.343Z"
+  },
+  "PIT": {
+    "promote": [
+      "tkachma01"
+    ],
+    "demote": [
+      "tolvaee01"
+    ],
+    "submittedAt": "2026-12-19T12:02:24.469Z"
   }
 }
