@@ -83,6 +83,27 @@
         "picks": []
       },
       "acceptedAt": "2026-12-17T16:12:59.268Z"
+    },
+    {
+      "id": "6146f8b1-a7fb-4d6c-a85f-e277e46ed37b",
+      "from": "TOR",
+      "to": "VEG",
+      "give": {
+        "players": [
+          "stivajo01"
+        ],
+        "picks": []
+      },
+      "get": {
+        "players": [],
+        "picks": [
+          {
+            "pick": "VEG4",
+            "season": "2026-27"
+          }
+        ]
+      },
+      "acceptedAt": "2026-12-19T16:28:26.732Z"
     }
   ]
 }
