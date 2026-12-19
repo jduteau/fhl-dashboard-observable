@@ -65,5 +65,16 @@
       "gibsojo02"
     ],
     "submittedAt": "2026-12-19T19:56:23.076Z"
+  },
+  "NYR": {
+    "promote": [
+      "rinzesa01",
+      "berggjo02"
+    ],
+    "demote": [
+      "mahurjo01",
+      "martopo01"
+    ],
+    "submittedAt": "2026-12-19T22:56:07.427Z"
   }
 }
