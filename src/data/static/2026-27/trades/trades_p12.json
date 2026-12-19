@@ -129,6 +129,27 @@
         ]
       },
       "acceptedAt": "2026-12-19T23:04:26.499Z"
+    },
+    {
+      "id": "b7f8cfe3-827b-44ba-8225-87f2157f7397",
+      "from": "PIT",
+      "to": "BUF",
+      "give": {
+        "players": [
+          "danfobe01",
+          "nemecsi01",
+          "tolvaee01"
+        ],
+        "picks": []
+      },
+      "get": {
+        "players": [
+          "nikisal01",
+          "zachapa01"
+        ],
+        "picks": []
+      },
+      "acceptedAt": "2026-12-19T23:48:10.063Z"
     }
   ]
 }
