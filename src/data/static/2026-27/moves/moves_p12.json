@@ -1,12 +1,8 @@
 {
   "VAN": {
-    "promote": [
-      "engstad01"
-    ],
-    "demote": [
-      "tanevch01"
-    ],
-    "submittedAt": "2026-12-14T05:32:59.989Z"
+    "promote": [],
+    "demote": [],
+    "submittedAt": "2026-12-19T17:15:00.616Z"
   },
   "MTL": {
     "promote": [],
