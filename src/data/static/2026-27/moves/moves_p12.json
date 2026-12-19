@@ -52,5 +52,18 @@
       "tolvaee01"
     ],
     "submittedAt": "2026-12-19T12:02:24.469Z"
+  },
+  "BUF": {
+    "promote": [
+      "edvinsi01",
+      "connetr01",
+      "postami01"
+    ],
+    "demote": [
+      "nikisal01",
+      "malotje01",
+      "gibsojo02"
+    ],
+    "submittedAt": "2026-12-19T19:56:23.076Z"
   }
 }
