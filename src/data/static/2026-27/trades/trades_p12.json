@@ -104,6 +104,31 @@
         ]
       },
       "acceptedAt": "2026-12-19T16:28:26.732Z"
+    },
+    {
+      "id": "283236ab-ce77-402b-9f08-2a9ce3f95c87",
+      "from": "TOR",
+      "to": "PIT",
+      "give": {
+        "players": [
+          "dipiemi01",
+          "foligni01"
+        ],
+        "picks": []
+      },
+      "get": {
+        "players": [
+          "foersty01",
+          "lindbca01"
+        ],
+        "picks": [
+          {
+            "pick": "PIT3",
+            "season": "2026-27"
+          }
+        ]
+      },
+      "acceptedAt": "2026-12-19T23:04:26.499Z"
     }
   ]
 }
