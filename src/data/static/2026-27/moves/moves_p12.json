@@ -160,5 +160,18 @@
       "thrunhe01"
     ],
     "submittedAt": "2026-12-20T18:32:02.888Z"
+  },
+  "LAK": {
+    "promote": [
+      "pachabr01",
+      "mccanja01",
+      "ellisco01"
+    ],
+    "demote": [
+      "juulsno01",
+      "perryco01",
+      "jarrytr01"
+    ],
+    "submittedAt": "2026-12-20T19:43:49.777Z"
   }
 }
