@@ -151,5 +151,14 @@
       "kozakty01"
     ],
     "submittedAt": "2026-12-20T18:00:47.541Z"
+  },
+  "EDM": {
+    "promote": [
+      "chmelja01"
+    ],
+    "demote": [
+      "thrunhe01"
+    ],
+    "submittedAt": "2026-12-20T18:32:02.888Z"
   }
 }
