@@ -57,15 +57,17 @@
   "BUF": {
     "promote": [
       "edvinsi01",
+      "yurovda01",
       "connetr01",
       "postami01"
     ],
     "demote": [
-      "nikisal01",
+      "kuzneya01",
       "malotje01",
+      "tolvaee01",
       "gibsojo02"
     ],
-    "submittedAt": "2026-12-19T19:56:23.076Z"
+    "submittedAt": "2026-12-20T00:44:42.824Z"
   },
   "NYR": {
     "promote": [
