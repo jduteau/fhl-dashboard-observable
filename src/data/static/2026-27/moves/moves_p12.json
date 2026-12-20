@@ -42,10 +42,13 @@
   },
   "CHI": {
     "promote": [
-      "levshar01"
+      "levshar01",
+      "lavoira01"
     ],
-    "demote": [],
-    "submittedAt": "2026-12-18T23:24:13.343Z"
+    "demote": [
+      "svechfe01"
+    ],
+    "submittedAt": "2026-12-20T05:56:51.555Z"
   },
   "PIT": {
     "promote": [
