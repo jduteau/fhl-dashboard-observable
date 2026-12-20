@@ -173,5 +173,14 @@
       "jarrytr01"
     ],
     "submittedAt": "2026-12-20T19:43:49.777Z"
+  },
+  "COL": {
+    "promote": [
+      "burroky01"
+    ],
+    "demote": [
+      "zadorni01"
+    ],
+    "submittedAt": "2026-12-20T20:53:05.622Z"
   }
 }
