@@ -117,5 +117,14 @@
       "timmico01"
     ],
     "submittedAt": "2026-12-20T13:26:05.918Z"
+  },
+  "CGY": {
+    "promote": [
+      "kucheni01"
+    ],
+    "demote": [
+      "samosma01"
+    ],
+    "submittedAt": "2026-12-20T13:41:27.096Z"
   }
 }
