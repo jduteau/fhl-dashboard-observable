@@ -108,5 +108,14 @@
       "brunefr01"
     ],
     "submittedAt": "2026-12-20T13:00:31.315Z"
+  },
+  "TBL": {
+    "promote": [
+      "dorofpa01"
+    ],
+    "demote": [
+      "timmico01"
+    ],
+    "submittedAt": "2026-12-20T13:26:05.918Z"
   }
 }
