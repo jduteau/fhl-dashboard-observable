@@ -97,5 +97,16 @@
       "raddyta01"
     ],
     "submittedAt": "2026-12-20T00:00:20.829Z"
+  },
+  "CAR": {
+    "promote": [
+      "emberty01",
+      "vorondi01"
+    ],
+    "demote": [
+      "kiersma01",
+      "brunefr01"
+    ],
+    "submittedAt": "2026-12-20T13:00:31.315Z"
   }
 }
