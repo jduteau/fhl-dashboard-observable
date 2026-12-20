@@ -150,6 +150,36 @@
         "picks": []
       },
       "acceptedAt": "2026-12-19T23:48:10.063Z"
+    },
+    {
+      "id": "af45ad44-936f-4ac2-8f6b-b3c42c24d0b3",
+      "from": "TBL",
+      "to": "WPG",
+      "give": {
+        "players": [
+          "chrisja01",
+          "rustbr01"
+        ],
+        "picks": [
+          {
+            "pick": "TBL3",
+            "season": "2026-27"
+          }
+        ]
+      },
+      "get": {
+        "players": [
+          "crevilo01",
+          "treniya01"
+        ],
+        "picks": [
+          {
+            "pick": "LAK2",
+            "season": "2026-27"
+          }
+        ]
+      },
+      "acceptedAt": "2026-12-20T17:35:05.527Z"
     }
   ]
 }
