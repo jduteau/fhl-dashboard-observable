@@ -111,12 +111,14 @@
   },
   "TBL": {
     "promote": [
-      "dorofpa01"
+      "dorofpa01",
+      "treniya01"
     ],
     "demote": [
+      "perbini01",
       "timmico01"
     ],
-    "submittedAt": "2026-12-20T13:26:05.918Z"
+    "submittedAt": "2026-12-20T17:42:06.796Z"
   },
   "CGY": {
     "promote": [
