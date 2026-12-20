@@ -126,5 +126,15 @@
       "samosma01"
     ],
     "submittedAt": "2026-12-20T13:41:27.096Z"
+  },
+  "SJS": {
+    "promote": [
+      "mateyde01"
+    ],
+    "demote": [
+      "zellwol01",
+      "armiajo01"
+    ],
+    "submittedAt": "2026-12-20T15:19:49.928Z"
   }
 }
