@@ -77,5 +77,15 @@
       "martopo01"
     ],
     "submittedAt": "2026-12-19T22:56:07.427Z"
+  },
+  "TOR": {
+    "promote": [
+      "sunieay01",
+      "georgca01"
+    ],
+    "demote": [
+      "raddyta01"
+    ],
+    "submittedAt": "2026-12-20T00:00:20.829Z"
   }
 }
