@@ -20,11 +20,14 @@
     "submittedAt": "2026-12-17T22:02:43.933Z"
   },
   "PHI": {
-    "promote": [],
+    "promote": [
+      "lundca01"
+    ],
     "demote": [
+      "seguity01",
       "jamesdo01"
     ],
-    "submittedAt": "2026-12-18T02:17:26.506Z"
+    "submittedAt": "2026-12-20T02:44:44.223Z"
   },
   "VEG": {
     "promote": [
