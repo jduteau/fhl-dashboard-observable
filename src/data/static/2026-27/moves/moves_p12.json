@@ -138,5 +138,18 @@
       "armiajo01"
     ],
     "submittedAt": "2026-12-20T15:19:49.928Z"
+  },
+  "WPG": {
+    "promote": [
+      "chrisja01",
+      "dellaty01",
+      "soderel01"
+    ],
+    "demote": [
+      "desimni01",
+      "malkiev01",
+      "kozakty01"
+    ],
+    "submittedAt": "2026-12-20T18:00:47.541Z"
   }
 }
