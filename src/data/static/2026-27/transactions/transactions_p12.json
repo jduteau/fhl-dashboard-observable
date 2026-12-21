@@ -7,7 +7,8 @@
       "player": "burroky01",
       "salary": 1,
       "contract": "C-27",
-      "at": "2026-12-16T14:24:16.622Z"
+      "at": "2026-12-16T14:24:16.622Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "53b42851-d684-9e60-5ec9-067dc2e643a9",
@@ -16,7 +17,8 @@
       "player": "pyyhtmi01",
       "salary": 1,
       "contract": "C-27",
-      "at": "2026-12-16T14:24:16.623Z"
+      "at": "2026-12-16T14:24:16.623Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "0a787cbb-6316-8763-a0ea-f58db3de22de",
@@ -25,7 +27,8 @@
       "player": "lundca01",
       "salary": 1,
       "contract": "C-27",
-      "at": "2026-12-18T04:32:52.715Z"
+      "at": "2026-12-18T04:32:52.715Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "f151127a-a452-f91f-985c-3cc1d8904e42",
@@ -34,7 +37,8 @@
       "player": "kaliyar01",
       "salary": 1,
       "contract": "C-27",
-      "at": "2026-12-18T04:32:52.716Z"
+      "at": "2026-12-18T04:32:52.716Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "b8bf9091-fac6-4298-b45d-84a9da0db487",
@@ -42,7 +46,8 @@
       "team": "TOR",
       "player": "reichlu01",
       "from": "VAN",
-      "at": "2026-12-20T02:05:51.668Z"
+      "at": "2026-12-20T02:05:51.668Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "82275877-dc5d-4a51-bd7c-b0a5fdad52f2",
@@ -50,105 +55,120 @@
       "team": "TOR",
       "player": "gillsp01",
       "from": "DET",
-      "at": "2026-12-20T02:05:51.669Z"
+      "at": "2026-12-20T02:05:51.669Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "f18ddf58-c90e-4e3a-9966-b4425e3ebe9f",
       "type": "waive",
       "team": "CHI",
       "player": "leppaat01",
-      "at": "2026-12-20T02:05:51.670Z"
+      "at": "2026-12-20T02:05:51.670Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "b94a91d7-f935-4b3b-85a4-fd8a542d32de",
       "type": "waive",
       "team": "OTT",
       "player": "samsoil01",
-      "at": "2026-12-20T02:05:51.671Z"
+      "at": "2026-12-20T02:05:51.671Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "ba99ddd0-807d-4f2c-b689-9e0aa49af347",
       "type": "waive",
       "team": "OTT",
       "player": "poulisa01",
-      "at": "2026-12-20T02:05:51.672Z"
+      "at": "2026-12-20T02:05:51.672Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "232ef0d9-3d1b-4afa-833c-2e5448c49492",
       "type": "waive",
       "team": "PHI",
       "player": "kiiskje01",
-      "at": "2026-12-20T02:05:51.673Z"
+      "at": "2026-12-20T02:05:51.673Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "9c5889fe-62b8-41de-bfd5-111a11e876cc",
       "type": "waive",
       "team": "PIT",
       "player": "howaris01",
-      "at": "2026-12-20T02:05:51.674Z"
+      "at": "2026-12-20T02:05:51.674Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "8e2c3b17-6acc-4169-9c71-e50c8391d715",
       "type": "waive",
       "team": "TOR",
       "player": "gawdigl01",
-      "at": "2026-12-20T02:05:51.675Z"
+      "at": "2026-12-20T02:05:51.675Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "20655914-4661-4e37-8844-6dbe40972d85",
       "type": "waive",
       "team": "TOR",
       "player": "bernaja01",
-      "at": "2026-12-20T02:05:51.676Z"
+      "at": "2026-12-20T02:05:51.676Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "1cd7225d-9056-45f1-ae7d-ea17733e70b4",
       "type": "waive",
       "team": "UTA",
       "player": "nymanja01",
-      "at": "2026-12-20T02:05:51.677Z"
+      "at": "2026-12-20T02:05:51.677Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "79e83a57-b237-4fbd-bdb8-fc97c4821a9f",
       "type": "waive",
       "team": "VAN",
       "player": "othmabr01",
-      "at": "2026-12-20T02:05:51.678Z"
+      "at": "2026-12-20T02:05:51.678Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "77ed0c51-8aa3-4f9f-983a-20514e60d24a",
       "type": "waive",
       "team": "WPG",
       "player": "warreno01",
-      "at": "2026-12-20T02:05:51.679Z"
+      "at": "2026-12-20T02:05:51.679Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "ea305fe5-fa0a-464b-a2f6-47661d917972",
       "type": "waive",
       "team": "WSH",
       "player": "merkuge01",
-      "at": "2026-12-20T02:05:51.680Z"
+      "at": "2026-12-20T02:05:51.680Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "dc4165ec-fafe-4ea6-9354-a03b4ee6291a",
       "type": "waive",
       "team": "DET",
       "player": "myersph01",
-      "at": "2026-12-20T02:05:51.681Z"
+      "at": "2026-12-20T02:05:51.681Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "ca1fc133-3158-4170-9436-eb76538d5073",
       "type": "waive",
       "team": "TBL",
       "player": "brysoja01",
-      "at": "2026-12-20T02:05:51.682Z"
+      "at": "2026-12-20T02:05:51.682Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     },
     {
       "id": "3b04ff0c-4a9d-4a9c-8070-ffe5eb0ce4b6",
       "type": "waive",
       "team": "WPG",
       "player": "grzelma01",
-      "at": "2026-12-20T02:05:51.683Z"
+      "at": "2026-12-20T02:05:51.683Z",
+      "appliedAt": "2026-12-21T04:36:57.155Z"
     }
   ]
 }
