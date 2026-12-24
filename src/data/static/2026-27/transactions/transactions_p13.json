@@ -1,0 +1,22 @@
+{
+  "transactions": [
+    {
+      "id": "b2bb435d-7cd4-b598-8899-e42349942641",
+      "type": "sign",
+      "team": "TOR",
+      "player": "warreno01",
+      "salary": 2,
+      "contract": "C-27",
+      "at": "2026-12-24T04:47:08.875Z"
+    },
+    {
+      "id": "4bbd2582-ebba-0e21-7cad-ce92f8fa0457",
+      "type": "sign",
+      "team": "WPG",
+      "player": "macleky01",
+      "salary": 1,
+      "contract": "C-27",
+      "at": "2026-12-24T04:47:08.876Z"
+    }
+  ]
+}
