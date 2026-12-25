@@ -17,6 +17,15 @@
       "salary": 1,
       "contract": "C-27",
       "at": "2026-12-24T04:47:08.876Z"
+    },
+    {
+      "id": "7cd8c8d7-4552-9527-b762-536720daa971",
+      "type": "sign",
+      "team": "PHI",
+      "player": "howaris01",
+      "salary": 4,
+      "contract": "C-27",
+      "at": "2026-12-25T02:22:05.515Z"
     }
   ]
 }
