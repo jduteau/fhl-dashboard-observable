@@ -26,6 +26,15 @@
       "salary": 4,
       "contract": "C-27",
       "at": "2026-12-25T02:22:05.515Z"
+    },
+    {
+      "id": "a3350667-fe23-c86c-76d8-b187b24217e9",
+      "type": "sign",
+      "team": "WPG",
+      "player": "jokihhe01",
+      "salary": 1,
+      "contract": "C-27",
+      "at": "2026-12-26T04:52:17.239Z"
     }
   ]
 }
