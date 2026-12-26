@@ -1,0 +1,38 @@
+{
+  "trades": [
+    {
+      "id": "03f266c0-0844-4031-b60e-4112ff59e3a7",
+      "from": "BUF",
+      "to": "TBL",
+      "give": {
+        "players": [
+          "crosbsi01",
+          "kuzneya01",
+          "powerow01",
+          "yurovda01"
+        ],
+        "picks": [
+          {
+            "pick": "BUF2",
+            "season": "2026-27"
+          }
+        ]
+      },
+      "get": {
+        "players": [
+          "cowanea01",
+          "drysdja01",
+          "pastrda01",
+          "stanllo01"
+        ],
+        "picks": [
+          {
+            "pick": "LAK2",
+            "season": "2026-27"
+          }
+        ]
+      },
+      "acceptedAt": "2026-12-26T13:17:43.811Z"
+    }
+  ]
+}
