@@ -19,5 +19,14 @@
       "chiarbe01"
     ],
     "submittedAt": "2026-12-27T03:42:22.992Z"
+  },
+  "UTA": {
+    "promote": [
+      "rasmumi01"
+    ],
+    "demote": [
+      "petteel01"
+    ],
+    "submittedAt": "2026-12-27T19:16:50.803Z"
   }
 }
