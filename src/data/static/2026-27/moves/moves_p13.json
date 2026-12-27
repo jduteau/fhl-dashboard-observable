@@ -1,15 +1,17 @@
 {
   "TBL": {
     "promote": [
+      "perbini01",
       "timmico01",
       "kuzneya01",
       "carrisa01"
     ],
     "demote": [
+      "borgewi01",
       "crevilo01",
       "treniya01"
     ],
-    "submittedAt": "2026-12-27T03:09:15.531Z"
+    "submittedAt": "2026-12-27T13:56:49.650Z"
   },
   "BUF": {
     "promote": [],
