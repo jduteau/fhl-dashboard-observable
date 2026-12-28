@@ -50,5 +50,22 @@
       "berggjo02"
     ],
     "submittedAt": "2026-12-28T05:24:45.155Z"
+  },
+  "WPG": {
+    "promote": [
+      "desimni01",
+      "jokihhe01",
+      "kozakty01",
+      "brazeju01",
+      "macleky01"
+    ],
+    "demote": [
+      "letankr01",
+      "karlser01",
+      "malkiev01",
+      "koivuvi01",
+      "rustbr01"
+    ],
+    "submittedAt": "2026-12-28T06:44:37.082Z"
   }
 }
