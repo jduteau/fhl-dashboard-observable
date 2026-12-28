@@ -28,5 +28,14 @@
       "petteel01"
     ],
     "submittedAt": "2026-12-27T19:16:50.803Z"
+  },
+  "WSH": {
+    "promote": [
+      "maattol01"
+    ],
+    "demote": [
+      "bonkol01"
+    ],
+    "submittedAt": "2026-12-28T00:51:33.149Z"
   }
 }
