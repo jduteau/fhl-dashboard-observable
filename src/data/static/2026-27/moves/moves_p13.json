@@ -67,5 +67,14 @@
       "rustbr01"
     ],
     "submittedAt": "2026-12-28T06:44:37.082Z"
+  },
+  "MTL": {
+    "promote": [
+      "fleurha01"
+    ],
+    "demote": [
+      "tippeow01"
+    ],
+    "submittedAt": "2026-12-28T20:04:47.865Z"
   }
 }
