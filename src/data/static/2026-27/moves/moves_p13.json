@@ -37,5 +37,18 @@
       "bonkol01"
     ],
     "submittedAt": "2026-12-28T00:51:33.149Z"
+  },
+  "NYR": {
+    "promote": [
+      "mahurjo01",
+      "martopo01",
+      "zonnobi01"
+    ],
+    "demote": [
+      "roberja01",
+      "slafkju01",
+      "berggjo02"
+    ],
+    "submittedAt": "2026-12-28T05:24:45.155Z"
   }
 }
