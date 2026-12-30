@@ -87,5 +87,14 @@
       "lundca01"
     ],
     "submittedAt": "2026-12-29T15:33:45.213Z"
+  },
+  "CHI": {
+    "promote": [
+      "poitrma01"
+    ],
+    "demote": [
+      "larkidy01"
+    ],
+    "submittedAt": "2026-12-30T20:23:38.282Z"
   }
 }
