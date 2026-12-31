@@ -55,6 +55,7 @@
     "promote": [
       "desimni01",
       "jokihhe01",
+      "kanepa01",
       "kozakty01",
       "brazeju01",
       "macleky01"
@@ -62,11 +63,12 @@
     "demote": [
       "letankr01",
       "karlser01",
+      "rakelri01",
       "malkiev01",
       "koivuvi01",
       "rustbr01"
     ],
-    "submittedAt": "2026-12-28T06:44:37.082Z"
+    "submittedAt": "2026-12-31T17:14:54.220Z"
   },
   "MTL": {
     "promote": [
