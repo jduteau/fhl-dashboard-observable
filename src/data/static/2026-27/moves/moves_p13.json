@@ -107,5 +107,16 @@
       "glassco01"
     ],
     "submittedAt": "2026-12-31T02:54:38.018Z"
+  },
+  "LAK": {
+    "promote": [
+      "kovacjo01",
+      "perryco01"
+    ],
+    "demote": [
+      "pachabr01",
+      "kuralse01"
+    ],
+    "submittedAt": "2026-12-31T21:11:00.234Z"
   }
 }
