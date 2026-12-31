@@ -96,5 +96,14 @@
       "larkidy01"
     ],
     "submittedAt": "2026-12-30T20:23:38.282Z"
+  },
+  "EDM": {
+    "promote": [
+      "bichsli01"
+    ],
+    "demote": [
+      "glassco01"
+    ],
+    "submittedAt": "2026-12-31T02:54:38.018Z"
   }
 }
